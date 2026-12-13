@@ -1,6 +1,6 @@
 # Patrol 2.0 · Autumn Flight
 
-**[在线试玩](https://patrol-autumn-flight.funalbum16.chatgpt.site/)** · [单文件源码](./index.html) · [操作说明](#操作说明)
+**[在线试玩](https://nisihan.github.io/patrol/)** · [备用入口](https://patrol-autumn-flight.funalbum16.chatgpt.site/) · [单文件源码](./index.html) · [操作说明](#操作说明)
 
 在秋日湖区的落日下自由飞行，或按 **B** 与三架电脑战机对战。Patrol 是一款单人像素飞行游戏，支持鼠标、键盘和触屏。
 
