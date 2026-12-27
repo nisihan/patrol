@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Patrol 5.0 • Last Light</title>
+<title>Patrol 6.0 • Last Light</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#211d38;--ivory:#fff2cb;--coral:#ff835c;--unit:clamp(1px,.16vw,3px)}
@@ -485,6 +485,17 @@ body:not(.loading) #status{display:none}
 @media(max-height:540px) and (max-aspect-ratio:11/10){#rack{--infoH:14em;--dock:13vh}#spec{padding:.6em .95em}#spec h2{display:none}#stats{margin:.28em 0 .5em;padding-top:.3em}}
 @media(min-aspect-ratio:11/10) and (max-aspect-ratio:7/5) and (max-width:690px){#stats div{font-size:.7em}#spec{padding:.8em}#stats{gap:.37em}#rack{--card:45vw}#demo{left:51vw}}
 @media(prefers-reduced-motion:reduce){.round{transition:none}}
+#skipFinal,#arenaFlare{display:none;position:absolute;z-index:9;font-size:12px;padding:.7em 1em;right:3vw;bottom:13vh}
+.fighting:not(.sortie,.briefing) #arenaFlare{display:block;left:2.8vw;right:auto;color:#ffd186}
+#screen[data-shot=final]>:not(canvas,#skipFinal){visibility:hidden!important}
+#screen[data-shot=final] #skipFinal{display:block;bottom:6vh}
+#screen[data-shot=missile]>:not(canvas,#touch,#flightTools,#arenaFlare){opacity:0!important;pointer-events:none!important}
+#screen[data-shot=missile] :is(#touch,#flightTools,#arenaFlare){opacity:.54}
+@media(pointer:coarse),(max-width:760px){
+ #arenaFlare kbd{display:none}
+ .fighting:not(.sortie,.briefing) #arenaFlare{bottom:calc(max(3vh,env(safe-area-inset-bottom)) + 55px);height:36px}
+}
+@media(max-height:510px){.fighting:not(.sortie,.briefing) #arenaFlare{bottom:calc(max(3vh,env(safe-area-inset-bottom)) + 41px);height:32px}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Press+Start+2P&amp;display=swap" media="print" onload="this.media='all'">
 </head>
@@ -517,14 +528,16 @@ body:not(.loading) #status{display:none}
 <span><canvas data-icon="1" width="11" height="15"></canvas>Roll</span>
 <span><canvas data-icon="1" width="11" height="15"></canvas>Hold to boost</span>
 <button type="button" id="gunKey" aria-keyshortcuts="Space" title="Hold to fire"><kbd>SPACE</kbd> Cannon</button>
-<span><canvas data-icon="2" width="11" height="15"></canvas><kbd>F</kbd> Missile</span>
-<button type="button" id="viewKey" aria-keyshortcuts="V" title="Change view"><kbd>V</kbd> <span id="viewName">View</span></button>
+<span><canvas data-icon="2" width="11" height="15"></canvas><kbd>F</kbd> Fire / Hold cam</span>
+<button type="button" id="viewKey" aria-keyshortcuts="V" title="Change view. Drag middle mouse to look around."><kbd>V</kbd> <span id="viewName">View</span></button>
 <button id="freeRound" type="button" class="swapRound" aria-keyshortcuts="E"><kbd>E</kbd><b data-weapon></b></button>
 <span id="mag"><canvas id="stores" width="33" height="15"></canvas><span><span id="count">4</span><b>/4</b></span></span>
 </div>
 <button type="button" id="focusGame" class="plate" hidden>Click to enable keyboard</button>
 <button id="mobileRound" type="button" class="plate swapRound" aria-label="Cycle missile"><span>SWAP</span><b data-weapon></b><i id="touchCount">4</i></button>
-<div id="touch"><button class="plate" id="view">VIEW</button><button class="plate" id="roll">ROLL</button><button class="plate" id="boost">BOOST</button><button class="plate" id="cannon">CANNON</button><button class="plate" id="fire" aria-label="Missile">MSL</button></div>
+<button id="skipFinal" class="plate" type="button">SKIP</button>
+<button id="arenaFlare" class="plate" type="button">FLARES <kbd>C</kbd></button>
+<div id="touch"><button class="plate" id="view" title="Tap to switch, drag to look around">VIEW</button><button class="plate" id="roll">ROLL</button><button class="plate" id="boost">BOOST</button><button class="plate" id="cannon">CANNON</button><button class="plate" id="fire" aria-label="Missile">MSL</button></div>
 <section id="brief" aria-label="Mission briefing" hidden>
  <div id="preflight">
   <canvas id="heroLogo" width="184" height="51" aria-label="Patrol • Last Light"></canvas>
@@ -537,7 +550,7 @@ body:not(.loading) #status{display:none}
    <button id="launch" type="button"><b>▶▶</b> LAUNCH MISSION <kbd>ENTER</kbd></button>
    <div class="altModes"><button id="freeStart" type="button">ARCADE <kbd>A</kbd></button><button id="battleStart" type="button">BATTLE <kbd>B</kbd></button></div>
   </div>
-  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V5.0</span><i></i></div>
+  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V6.0</span><i></i></div>
  </div>
  <button type="button" id="flightData" aria-label="Select aircraft"><canvas id="insignia" width="28" height="19"></canvas> LARK 1 &nbsp; / &nbsp; <b id="briefJet"></b></button>
 </section>
@@ -596,13 +609,13 @@ body:not(.loading) #status{display:none}
 </section>
 <div id="radio" role="status" hidden><span id="actor"></span><div id="words"></div></div>
 <section id="flightTools" class="plate" aria-label="Mission controls">
- <button id="choose" type="button"><kbd>T</kbd>Target</button><button id="track" type="button" title="Hold to follow the selected target"><kbd>Q</kbd>Hold to pursue</button><button id="counter" type="button"><kbd>C</kbd>Flares</button><button id="missionGun" type="button" class="wide"><kbd>SPACE</kbd>Gun</button><button id="missionRound" type="button" class="swapRound" aria-keyshortcuts="E"><kbd>E</kbd><b data-weapon></b></button><button id="missionFire" type="button" class="wide"><kbd>F</kbd>Fire</button><button id="missionView" type="button" class="wide"><kbd>V</kbd>View</button>
+ <button id="choose" type="button"><kbd>T</kbd>Target</button><button id="track" type="button" title="Hold to follow the selected target"><kbd>Q</kbd>Hold to pursue</button><button id="counter" type="button"><kbd>C</kbd>Flares</button><button id="missionGun" type="button" class="wide"><kbd>SPACE</kbd>Gun</button><button id="missionRound" type="button" class="swapRound" aria-keyshortcuts="E"><kbd>E</kbd><b data-weapon></b></button><button id="missionFire" title="Hold to follow missile" type="button" class="wide"><kbd>F</kbd>Fire</button><button id="missionView" type="button" class="wide"><kbd>V</kbd>View</button>
 </section>
 <section id="pausePanel" hidden>
  <div class="result plate">
   <div class="tag" id="pilotJet">LAST LIGHT &nbsp; / &nbsp; LARK 1</div>
   <h1>PAUSED</h1>
-  <div class="pauseInfo">T &nbsp; Select target &nbsp; · &nbsp; Hold Q to pursue<br>F &nbsp; Fire on lock &nbsp; · &nbsp; C &nbsp; Drop flares<br>E &nbsp; Cycle missile &nbsp; · &nbsp; 1–4 &nbsp; Select<br>SHIFT &nbsp; Boost &nbsp; · &nbsp; X &nbsp; Brake &amp; turn</div>
+  <div class="pauseInfo">T &nbsp; Select target &nbsp; · &nbsp; Hold Q to pursue<br>F &nbsp; Fire on lock &nbsp; · &nbsp; C &nbsp; Drop flares<br>E &nbsp; Cycle missile &nbsp; · &nbsp; 1–4 &nbsp; Select<br>SHIFT &nbsp; Boost &nbsp; · &nbsp; X &nbsp; Brake &amp; turn<br>Hold F / Right click &nbsp; Missile cam<br>Drag middle mouse / VIEW &nbsp; Look around</div>
   <div class="playbuttons"><button id="resume">RESUME</button><button id="restart">RESTART</button><button id="quit">BRIEFING</button></div>
  </div>
 </section>
@@ -1191,7 +1204,7 @@ function menu(open){
  briefing=open;paused=false;prev=0;resetInput();$('brief').hidden=!open;
  $('pausePanel').hidden=true;document.body.classList.toggle('briefing',open);
  if(open){
-  try{const v=Number(localStorage.getItem('patrol.lastlight.best'));if(v>0)$('record').textContent='BEST SCORE   /   '+v}catch{}
+  try{const v=Number(localStorage.getItem('patrol.lastlight.best'));if(v>0)$('record').textContent='V6.0   /   BEST '+v}catch{}
  }
  focusFlight()
 }
@@ -1371,7 +1384,7 @@ function tickAlly(dt){
  }
 }
 function scatter(p,ab,enemy=false){
- const m=sortie;
+ const m=sortie||duel;
  for(let j of [-1,1])for(let i=0;i<7;i++){
   const v=at([0,0,0],ab,j*(25+i*7),(i-2.3)*12,-38-i*5);
   if(!enemy)for(let j=0;j<3;j++)v[j]+=ab[2][j]*(speed*.74+53);
@@ -1379,8 +1392,8 @@ function scatter(p,ab,enemy=false){
  }
 }
 function flares(){
- if(!sortie||!piloting()||sortie.flareAt>time)return;
- const m=sortie;m.flareAt=time+6.5;
+ if(!duel||!piloting()||(sortie||duel).flareAt>time)return;
+ const m=sortie||duel;m.flareAt=time+6.5;
  scatter(P,axes);noiseBurst(.42,.37,1090);
  for(const b of m.incoming)if(!b.lost){
   b.lost=true;b.ttl=min(.83,b.ttl);b.v=unit(plus(b.v,axes[0],b.p[0]<P[0]?-1.6:1.6))
@@ -1388,14 +1401,14 @@ function flares(){
  m.safe=time+1.06;m.flareMsg=time+1.24;beep(461,.15)
 }
 function warningShot(r){
- const m=sortie;
+ const m=sortie||duel;
  const dir=unit(plus(P,r.p,-1));
  m.incoming.push({p:plus(r.p,dir,15),v:dir,ttl:5.5,age:0,trail:[],stamp:-1,lost:false});
  m.threatAt=time+[10.2,8.6,6.4][m.stage];
  if(!m.warned){radio('RELAY',matchMedia('(pointer:coarse)').matches?'Missile inbound! Tap Flares.':'Missile inbound! Press C for flares.',2.6);m.warned=true}
 }
 function tickDefence(dt){
- const m=sortie;
+ const m=sortie||duel;
  if(!m.transition&&time>m.threatAt&&time>duel.protect&&time>(m.safe||0)&&!m.incoming.length){
   let r=null,best=-1;
   for(const f of duel.rivals)if(!f.dead&&f.visible){
@@ -1428,7 +1441,7 @@ function tickDefence(dt){
   if(k.age>=k.life)m.sparks.splice(j,1)
  }
  const incoming=m.incoming.find(o=>!o.lost);
- if(incoming&&time>m.alertAt){m.alertAt=time+clamp(distanceTo(P,incoming.p)*.0008,.105,.4);beep(1030,.086)}
+ if(incoming&&time>m.alertAt){m.alertAt=time+clamp(distanceTo(P,incoming.p)*.0008,.105,.4);beep(distanceTo(P,incoming.p)<230?1380:990,.079)}
 }
 function tickMission(dt){
  const m=sortie;
@@ -1443,8 +1456,8 @@ function tickMission(dt){
  }
 }
 function missionGraphics(){
- const m=sortie;
- rivalPlane(m.ally);
+ const m=sortie||duel;
+ if(sortie)rivalPlane(m.ally);
  for(const b of m.incoming){
   let r=clamp(distanceTo(b.p,eye)*.005,1.3,4);
   for(let j=1;j<b.trail.length;j++)ribbon(b.trail[j-1],b.trail[j],r*.55,r*.72,0xffcfad,.85-j*.028);
@@ -1622,18 +1635,8 @@ function flightOverlay(){
  if(time<m.lastHit)hudTag(m.hitText,cx,cy-(pit?58:67),hudGold);
  let threat=m.incoming.find(f=>!f.lost);
  const alertY=pit?cy-40:min(bottom-12,cy+(phone?118:124));
- if(threat){
-  const v=plus(threat.p,P,-1),a=atan2(dot(v,cam[0]),dot(v,cam[2]));
-  const flash=floor(time*6)%2,ink=flash?'#ff6248':'#ffbf6d';
-  for(let i=-3;i<3;i++){
-   const t=a+i*.091;
-   hudLine(cx+47*sin(t),cy-47*cos(t),cx+47*sin(t+.091),cy-47*cos(t+.091),ink)
-  }
-  let call=m.f?'MISSILE  /  ROLL':'MISSILE  /  '+(matchMedia('(pointer:coarse)').matches?'FLARES':'C  FLARES');
-  let hw=call.length*2+8;
-  box(cx-hw,alertY-4,hw*2,14,flash?'#a32b32':'#471935');
-  box(cx-hw,alertY-4,hw*2,1,ink);box(cx-hw,alertY+9,hw*2,1,ink);label(call,cx,alertY,'#fff1c4')
- }else if(time<m.flareMsg||time<m.dodged)hudTag(time<m.flareMsg?'FLARES OUT':'EVADED',cx,alertY,hudSea);
+ if(threat)return;
+ else if(time<m.flareMsg||time<m.dodged)hudTag(time<m.flareMsg?'FLARES OUT':'EVADED',cx,alertY,hudSea);
  else if(m.transition)hudTag('WAVE CLEAR    /    REARMING',cx,alertY,hudSea);
  else if(pursuit()&&!phone)hudTag('PURSUIT',cx,alertY,hudSea)
 }
@@ -1667,6 +1670,7 @@ const WIN=5, callsigns=['KITE','ONYX','ECHO'];
 let duel=null, freeFlight=null;
 const unit=v=>scale(v,1/max(.00001,hypot(...v)));
 function clearSky(){
+ cinema.end=null;cinema.load=cinema.shake=0;
  resetInput();rails.fill(0);magazine();
  for(const a of [tracers,smoke,hits,shots,...paths])a.length=0;
  followShot=fireLight=nextPulse=flashUntil=0;lastTrail=-1;
@@ -1705,6 +1709,7 @@ function resetPilot(first){
  $('viewName').textContent=['Top','Chase','Cockpit'][mode];
  manual=true;intro=0;document.body.classList.add('live');
  if(sortie)return;
+ Object.assign(b,{stage:0,incoming:[],sparks:[],threatAt:time+5,alertAt:0,flareAt:0,safe:0,flareMsg:0,dodged:0});
  for(let i=0;i<3;i++)b.rivals.push(makeRival(i,true));
  scoreHUD();say(first?'AIM AT RED JETS   /   GOLD = LOCK':'BACK IN FLIGHT   /   SHIELD ON',first?2.12:1.8)
 }
@@ -1731,6 +1736,7 @@ function finishMatch(){
 function resultScreen(){
  const b=duel;
  if(!b||!b.complete||time<b.reveal||!$('finish').hidden)return;
+ setShotClass('');cinema.end=null;
  if(soundOn)master.gain.setTargetAtTime(.15,audio.currentTime,.2);
  $('debrief').hidden=!sortie;
  $('resultTag').textContent=sortie?'OP. 01   /   LAST LIGHT':'PATROL   /   AIR BATTLE';
@@ -1793,6 +1799,34 @@ function tickRival(r,dt){
   desired=clamp(100+(dist-158)*.36,112,254);
   if(dot(rel,axes[2])>0&&dist<460)desired=max(desired,178)
  }
+  // The lead sets the pace. Wingmen alternate between escort and a split.
+ const lead=duel.rivals.find(o=>!o.dead),slot=r.index%2?-1:1;
+ const beat=(time-duel.started)%13;
+ r.role=r===lead?'lead':'cover';
+ if(r!==lead&&lead&&r.state!=='entry'&&dist<835){
+  const escort=beat<4.8;
+  const point=escort?at(lead.p,lead.axes,slot*92,slot*24,-78):
+   at(P,basis(yaw,0,0),slot*(200+sin(phase)*51),slot*73,beat<9?-112:193);
+  const gap=distanceTo(point,r.p);
+  if(escort||beat<9){
+   r.role=escort?'formation':'flank';
+   dest=atan2(point[0]-r.p[0],point[2]-r.p[2]);alt=point[1];
+   desired=escort?clamp(lead.speed+(gap-20)*.47,103,265):242;
+   if(escort&&gap<65)dest=lead.y+wrap(dest-lead.y)*gap/65
+  }
+ }
+ for(const other of duel.rivals)if(other!==r&&!other.dead&&distanceTo(other.p,r.p)<68){
+  const sign=other.index<r.index?1:-1;
+  alt+=sign*69;dest+=sign*.59
+ }
+ if(time>=(r.breakAt||0)&&r.age>1.26&&
+   (time<r.evade||shots.some(m=>m.target===r&&distanceTo(m.p,r.p)<248))){
+  r.rollStart=time;r.breakAt=time+(r.ace?3.7:6);r.evade=max(r.evade,time+.83);
+  r.rollSide=r.turn
+ }
+ const rollPhase=clamp((time-(r.rollStart??-10))/.84);
+ r.barrel=rollPhase<1?r.rollSide*TAU*ease(rollPhase):0;
+ if(r.barrel){r.role='break';alt+=sin(rollPhase*TAU)*90}
  if(dist>835){dest=approach;desired=max(278,speed+74);alt=P[1]+16}
  if(time<r.evade){dest+=r.turn*1.04;alt+=r.index===2?-65:78;desired=194}
  if(sortie){
@@ -1814,7 +1848,7 @@ function tickRival(r,dt){
   desiredAngle=max(desiredAngle,atan2(max(0,h)+55-r.p[1],d))
  }
  r.pitch=mix(r.pitch,desiredAngle,1-Math.exp(-dt*5.2));
- r.axes=basis(r.y,r.pitch,r.bank);
+ r.axes=basis(r.y,r.pitch,r.bank+r.barrel);
  r.p=plus(r.p,r.axes[2],r.speed*dt);r.p[1]=max(terrain(r.p)+30,r.p[1]);
  if(time-r.trailAt>.047){
   r.trailAt=time;r.trail.unshift(r.p.slice());if(r.trail.length>18)r.trail.pop();
@@ -1870,6 +1904,7 @@ function hitRival(a,b,points){
   }
   if(!r.hp){
    r.dead=time+4.65;r.trail.length=0;burst(r.p);duel.points++;
+   if(sortie?sortie.stage===2&&sortie.cleared+1===ops[2].names.length:duel.points>=WIN)finalPass(r);
    if(sortie){missionKill(r);return true}
    scoreHUD();say(r.name+' DOWN  +1',1.12);beep(907,.15);
    if(duel.points>=WIN)finishMatch()
@@ -1882,7 +1917,7 @@ function hitRival(a,b,points){
 }
 function loseLife(damage=sortie?7:14){
  const b=duel;if(!piloting()||time<b.protect||time<b.dodgeUntil||time<b.sting)return;
- b.sting=time+.28;b.life=max(0,b.life-damage);b.redFlash=time+.22;
+ cinema.shake=1.65;b.sting=time+.28;b.life=max(0,b.life-damage);b.redFlash=time+.22;
  scoreHUD();noiseBurst(.18,.54,190);beep(143,.14);
  if(!b.life){
   b.losses++;b.down=time+2.4;
@@ -1908,6 +1943,8 @@ function tickBattle(dt){
   if(!r.dead)tickRival(r,dt);
   else if(time>=r.dead)b.rivals[i]=makeRival(i,false)
  }
+ if(!sortie)tickDefence(dt);
+ if(b.down||b.complete)return;
  for(let i=b.bolts.length-1;i>=0;i--){
   const t=b.bolts[i],old=t.p;
   if(t.ally){if(allyBolt(t,dt))b.bolts.splice(i,1);continue}
@@ -1966,7 +2003,8 @@ function rivalPlane(r){
  if(r.flashShot>time)puff(pos(0,0,19),3.2,0xfff1b5)
 }
 function arenaGraphics(){
- if(sortie)missionGraphics();
+ missionGraphics();
+ if(cinema.kind==='final')wreckage();
  for(const r of duel.rivals)if(!r.dead)rivalPlane(r);
  for(const t of duel.bolts){
   const radius=clamp(hypot(...plus(t.p,eye,-1))*.005,1.25,4.2);
@@ -2130,6 +2168,7 @@ function takeControl(){
  if(!manual){manual=true;document.body.classList.add('live')}
 }
 function switchView(){
+ releaseOrbit();cinema.shot=null;
  takeControl();source=views.slice();mode=(mode+1)%3;blend=0;
  if(mode===0){controlX=sin(yaw)*.22*H/W;controlY=-cos(yaw)*.22}else{controlX=controlY=0}
  $('viewName').textContent=['Top','Chase','Cockpit'][mode];
@@ -2165,7 +2204,8 @@ function fire(){
   rails[i]=refill[i]=w.rearm;
   const spread=(k-(n-1)*.5)*.135;
   const v=basis(yaw+spread,angle,0)[2];
-  shots.push({p:station(i),v,age:0,trail:0,level,target:targets[k]||null,launch:axes[2].slice(),weapon:w,slot:i})
+  shots.push({p:station(i),v,age:0,trail:0,level,target:targets[k]||null,launch:axes[2].slice(),weapon:w,slot:i});
+  if(k===0)cinema.shot=shots[shots.length-1]
  }
  if(sortie){
   sortie.shots+=n;sortie.lock=0;sortie.reload=time+w.delay;
@@ -2188,10 +2228,239 @@ function impact(p,spec=rounds[0]){
   vapor(p,.61+Math.random()*1.34,sea?6+v*9:3+v*7,sea?2:3,[cos(a)*r,58+Math.random()*(sea?200:139),sin(a)*r])
  }
 }
+// Temporary views leave the player's selected camera and flight axes intact.
+const cinema={shot:null,hold:false,end:null,kind:'',load:0,shake:0};
+const orbit={id:null,y:0,p:0,aimY:0,aimP:0,blend:0,touch:false};
+function releaseOrbit(){
+ orbit.id=null;orbit.touch=false;orbit.aimP=orbit.aimY=0
+}
+function clearCamera(){
+ cinema.shot=null;cinema.hold=false;releaseOrbit();orbit.blend=orbit.y=orbit.p=0;
+ cinema.kind='';screenEl.removeAttribute('data-shot')
+}
+function cameraHeld(){
+ return cinema.hold||mouseRight||heldPointers.has($('fire'))||heldPointers.has($('missionFire'))
+}
+function following(){
+ const m=cinema.shot;
+ return m&&piloting()&&cameraHeld()&&m.age>=.125&&(!m.stop||time<m.stop)?m:null
+}
+function freezeShot(m,p,hit){
+ if(cinema.shot!==m)return;
+ if(!following()){cinema.shot=null;return}
+ m.p=p.slice();m.stop=time+(hit?.29:.12);m.hit=hit
+}
+function finalPass(r){
+ if(reducedMotion.matches)return;
+ const toward=plus(r.p,P,-1);
+ cinema.end={at:time,p:r.p.slice(),heading:atan2(toward[0],toward[2]),victim:r}
+}
+function reelSpeed(){
+ if(cinema.end&&duel?.complete&&!reducedMotion.matches)return .34;
+ return following()&&!reducedMotion.matches ? .36 : 1
+}
+function updateCamera(dt){
+ if(cinema.shot&&(!cameraHeld()||cinema.shot.stop<=time))cinema.shot=null;
+ const a=1-Math.exp(-dt*14);
+ orbit.blend=mix(orbit.blend,orbit.id!==null?1:0,a);
+ orbit.y=mix(orbit.y,orbit.aimY,a);orbit.p=mix(orbit.p,orbit.aimP,a);
+ if(orbit.id===null&&orbit.blend<.004)orbit.blend=orbit.y=orbit.p=0
+}
+function lookAround(origin,id,x,y){
+ if(!piloting()||orbit.id!==null)return;
+ cinema.shot=null;
+ Object.assign(orbit,{id,x,y,touch:origin==='touch',aimY:orbit.y,aimP:orbit.p,startY:orbit.y,startP:orbit.p})
+}
+function dragOrbit(x,y){
+ orbit.aimY=clamp(orbit.startY-(x-orbit.x)*TAU/max(225,innerWidth*.9),-TAU,TAU);
+ orbit.aimP=clamp(orbit.startP+(y-orbit.y)*PI/max(180,innerHeight*.94),-1.29,1.24)
+}
+function setShotClass(next){
+ if(cinema.kind===next)return;
+ cinema.kind=next;
+ if(next)screenEl.dataset.shot=next;else screenEl.removeAttribute('data-shot')
+}
+function aimCamera(from,to,roll=0){
+ eye=from;
+ eye[1]=max(eye[1],terrain(eye)+3.7);
+ const v=plus(to,eye,-1);
+ heading=atan2(v[0],v[2]);tilt=atan2(v[1],hypot(v[0],v[2]));lean=roll;cam=basis(heading,tilt,lean)
+}
+function specialView(){
+ const end=cinema.end,m=following(),wide=clamp(W/H/1.24,.46,1);
+ if(end&&duel?.complete&&time<duel.reveal&&!reducedMotion.matches){
+  setShotClass('final');
+  const k=clamp((time-end.at)/.78),r=end.victim;
+  const side=end.heading-.85+1.22*ease(k),range=137+68*k;
+  const target=plus(end.p,r.axes[2],19*k);
+  target[1]+=6+8*k;
+  lens=H*.96*wide;
+  aimCamera(plus(target,[sin(side)*(-range),26-43*k,-cos(side)*range]),target,.092-.15*k);
+  return true
+ }
+ if(m){
+  setShotClass('missile');
+  const v=unit(m.dir||m.v),a=basis(atan2(v[0],v[2]),atan2(v[1],hypot(v[0],v[2])),0);
+  const side=m.slot%2?1:-1;
+  const rear=m.stop?100:27;
+  lens=H*(m.stop?.77:.93)*wide;
+  const from=at(m.p,a,side*(m.stop?32:8.1),m.stop?26:5.4,-rear);
+  const target=at(m.p,a,0,0,m.stop?0:24);
+  aimCamera(from,target,side*(m.stop?-.025:.075));
+  return true
+ }
+ setShotClass('');
+ return false
+}
+function trimView(){
+ if(orbit.blend>0){
+  const k=orbit.blend;
+  const offset=basis(yaw+orbit.y,clamp(pitch+orbit.p-.18,-1.45,1.45),0);
+  const destination=plus(P,offset[2],-48);
+  const from=plus(eye,plus(destination,eye,-1),k);
+  const focus=plus(eye,cam[2],max(22,distanceTo(eye,P)));
+  lens=mix(lens,H*.9*clamp(W/H/.99,.52,1),k);
+  aimCamera(from,plus(focus,plus(P,focus,-1),k),lean*(1-k))
+ }else if(!reducedMotion.matches&&views[1]>.96&&cinema.shake>.02){
+  // A light external camera tremor keeps the cockpit pitch ladder true.
+  const h=cinema.shake*.0038;
+  cam=basis(heading+h*sin(time*56),tilt+h*cos(time*64),lean+h*sin(time*47));
+  lens*=1-.042*cinema.load
+ }
+}
+function wreckage(){
+ const e=cinema.end,t=time-e.at;
+ if(t<0||t>.8)return;
+ const r=e.victim,ab=basis(r.y+t*1.6,r.pitch-.92*t,r.bank+t*6.7);
+ const center=plus(e.p,r.axes[2],t*72);
+ center[1]=max(terrain(center)+6,center[1]-43*t*t);
+ rivalPlane({...r,axes:ab,p:center,trail:[],flash:0});
+ for(let i=0;i<16;i++){
+  const a=i*2.4,b=t*(37+i*6),s=.75+i%3*.53;
+  const p=at(e.p,ab,cos(a)*b,sin(a)*b*.69-t*t*48,cos(i*23)*b*.51);
+  const d=plus(e.p,p,-1);
+  ribbon(p,plus(p,d,.16),s,.2,i%4===0?0xffb446:0x392639);
+  if(i%3) puff(p,s*.95,i%2?0xff6826:0xffe393)
+ }
+}
+function missileMesh(m){
+ const z=unit(m.dir||m.v),frame=basis(atan2(z[0],z[2]),atan2(z[1],hypot(z[0],z[2])),m.age*2);
+ const s=m.weapon.scale,tint=parseInt(m.weapon.trim.slice(1),16);
+ const pos=(x,y,v)=>at(m.p,frame,x*s,y*s,v*s);
+ let last;
+ for(const [zz,w,c] of [[7,0,0],[4,.61,tint],[3,.68,0x30334a],[2,.68,0xffefc5],[-2.7,.68,0xc7cede],[-4.1,.69,tint],[-5.6,.7,0x4b4e6a]]){
+  const ring=[];
+  for(let i=0;i<8;i++)ring.push(pos(sin(i*PI/4)*w,cos(i*PI/4)*w,zz));
+  if(last)for(let i=0;i<8;i++)poly([last[i],ring[i],ring[(i+1)%8],last[(i+1)%8]],i===3||i===4?0x545776:c);
+  last=ring
+ }
+ for(let i=0;i<4;i++){
+  let x=sin(i*PI*.5),y=cos(i*PI*.5);
+  poly([pos(x*.5,y*.5,-1),pos(x*2.33,y*2.33,-5.8),pos(x*.5,y*.5,-5.4)],i%2?0xd9d0bb:tint)
+ }
+ disc(pos(0,0,-5.6),frame[0],frame[1],s*.7,s*.7,0xfff7ac,1);
+ ribbon(pos(0,0,-5.61),pos(0,0,-15-sin(time*72)*2),.78*s,.08,m.weapon.burn);
+ ribbon(plus(pos(0,0,-5.63),cam[2],-.44),plus(pos(0,0,-10),cam[2],-.5),.54*s,.05,0xfffbe3)
+}
+function damageLevel(){
+ return !duel||duel.down?0:duel.life<=30?2:duel.life<=65?1:0
+}
+function damageTrail(){
+ const hurt=damageLevel(),[x,z]=outerTip();
+ if(!hurt)return;
+ const root=at(P,axes,-x*.62,.42,z*.72);
+ vapor(root,1.26,1.44+.34*sin(time*64),1,[-7,9,1]);
+ if(hurt===2){
+  const nozzle=at(P,axes,-airframe.engine,.57,-airframe.tail);
+  vapor(nozzle,.94,1.6,1,[0,14,0]);
+  vapor(nozzle,.17,.29,3,[sin(time*55)*15,17,-22])
+ }
+}
+function wingEffects(){
+ const g=cinema.load,[x,z]=outerTip();
+ if(g>.05)for(const sign of [-1,1]){
+  for(let j=0;j<8;j++){
+   let t=j/8,w=.32+t*.59,h=g*(.8+.36*sin(time*28+j*2));
+   const root=at(P,axes,sign*x*w,.5+h*.55,z*w+2.1-t*2);
+   const tip=at(root,axes,sign*g*1.4,h*.27,-(6+g*(6+4*sin(j))));
+   ribbon(root,tip,g*(1.5-t*.58),.06,0xfffbe8,.23+g*.39)
+  }
+ }
+ if(damageLevel()!==2)return;
+ const p=at(P,axes,-airframe.engine,.78,-airframe.tail+1);
+ for(let j=0;j<5;j++){
+  let k=j*.21;
+  ribbon(at(p,axes,.4*sin(j),k,0),at(p,axes,sin(36*time+j),2+sin(j+21*time),-11+6*k+2*sin(time*47+j)),1.6-k,.09,k>.62?0xfff1aa:k>.25?0xff9e21:0xff391b)
+ }
+}
+function skipFinal(){
+ if(!cinema.end||!duel?.complete)return;
+ duel.reveal=time;resultScreen()
+}
+$('skipFinal').onclick=skipFinal;
+function cineHUD(){
+ const isEnd=cinema.kind==='final',shot=cinema.kind==='missile'?cinema.shot:null;
+ const cx=round(DW/2),cy=round(DH/2);
+ if(!isEnd&&!shot){hudTag('FREE LOOK',cx,round(DH*.29),hudGold);return}
+ const t=isEnd?cinema.end.victim:shot.target;
+ const tint=isEnd?'#ffbc6c':hudSea,ink='#111322';
+ const title=isEnd?'FINAL KILL  /  '+t.name:'MISSILE CAM  /  '+shot.weapon.name;
+ const detail=isEnd?'TARGET DOWN':shot.stop?(shot.hit?'IMPACT':'END OF TRACK'):t&&!t.dead?round(distanceTo(shot.p,t.p))+' M':'FLIGHT  '+shot.age.toFixed(1)+' S';
+ const band=clamp(round(DH*.071),14,26);
+ box(0,0,DW,band,ink);box(0,DH-band,DW,band,ink);
+ box(7,round(band/2)-2,4,5,tint);
+ label(title,16+title.length*2,round(band/2)-2,tint);
+ label(detail,DW-9-detail.length*2,round(band/2)-2,'#fff4d0');
+ for(const a of [-1,1])for(const b of [-1,1]){
+  const x=cx+a*min(round(DW*.41),round(DH*.54)),y=cy+b*round(DH*.32);
+  box(x-(a>0?10:0),y,11,1,tint);box(x,y-(b>0?9:0),1,10,tint)
+ }
+ if(!isEnd&&!shot.stop&&t&&!t.dead){
+  const v=plus(t.p,eye,-1),z=dot(cam[2],v);
+  if(z>0){
+   const x=round(cx+dot(v,cam[0])*lens*DW/(W*z)),y=round(cy-dot(v,cam[1])*lens*DH/(H*z));
+   for(let j of [-1,1])for(let k of [-1,1])hudLine(x+12*j,y,x,y+k*12,hudGold)
+  }
+ }
+ if(isEnd)label('PATROL   /   '+(sortie?'LAST LIGHT':'AIR BATTLE'),cx,DH-round(band/2)-2,'#bab3bc')
+}
+function alertOverlay(){
+ if(!piloting())return;
+ const m=sortie||duel,b=m.incoming.find(o=>!o.lost),cx=round(DW*.5),cy=round(DH*.5);
+ const pit=!cinema.kind&&orbit.blend<.5&&views[2]>.55;
+ if(!sortie){
+  const caption=m.flareAt>time?'FLARE '+Math.ceil(m.flareAt-time):'FLARES';
+  if($('arenaFlare').dataset.caption!==caption){
+   $('arenaFlare').dataset.caption=caption;$('arenaFlare').firstChild.nodeValue=caption+' '
+  }
+ }
+ if(!b){
+  if(!sortie&&(m.flareMsg>time||m.dodged>time))hudTag(m.flareMsg>time?'FLARES OUT':'EVADED',cx,cy-44);
+  else if(!pit&&!cinema.kind&&damageLevel())hudTag(damageLevel()===2?'ENGINE FIRE':'WING DAMAGE',cx,cy-round(DH*.223),hudHot);
+  return
+ }
+ const v=plus(b.p,P,-1),bearing=atan2(v[0],v[2]),rel=wrap(bearing-yaw);
+ const hour=(round(rel*6/PI)+12)%12||12,d=round(hypot(...v));
+ const a=cinema.kind?rel:wrap(bearing-heading),dx=sin(a),dy=-cos(a);
+ const peak=!reducedMotion.matches&&sin(time*11)>.05,ink=peak?'#ffac71':'#ff614a';
+ const msg='MSL  '+hour+'H  '+d+' M  /  '+(m.flareAt>time?'ROLL':matchMedia('(pointer:coarse)').matches?'FLARES':'C FLARES');
+ const y=cy-round(DH*(pit?.175:.21)),w=msg.length*2+6;
+ box(cx-w,y-5,w*2+1,14,peak?'#ac2830':'#571835');box(cx-w,y-5,w*2+1,1,ink);box(cx-w,y+8,w*2+1,1,ink);
+ label(msg,cx,y,'#fff6d7');
+ const reach=min((cx-9)/(abs(dx)+.001),(cy-9)/(abs(dy)+.001));
+ for(const radius of [min(cy*.26,cx*.36),reach]){
+  const x=cx+dx*radius,y=cy+dy*radius;
+  for(let s of [-1,1])for(let j=0;j<4;j++)hudLine(x-dx*j,y-dy*j,x-dx*(j+7)-s*dy*6,y-dy*(j+7)+s*dx*6,j===0?'#fffbc5':ink)
+ }
+ const size=peak?3:2;
+ for(let i of [0,1]){
+  box(0,i*(DH-size),DW,size,ink);box(i*(DW-size),0,size,DH,ink)
+ }
+}
 function simulate(dt){
  if(paused)return; if(briefing){flyby(dt);return}
  if(duel&&duel.complete&&time>=duel.reveal){resultScreen();return}
- time+=dt;held=mouseLeft?held+dt:0;
+ time+=dt;updateCamera(dt);held=mouseLeft?held+dt:0;
  const boost=keys.has('boost')||tapBoost||held>.17;
  thrust+=(Number(boost)-thrust)*(1-Math.exp(-dt*5.6));
  let cruise=manual?146:101;
@@ -2243,16 +2512,19 @@ function simulate(dt){
  let under=terrain(P);
  P[1]=max(P[1],under+(under>0?15:8.5));clearance=P[1]-under;
  climb=mix(climb,(P[1]-before)/dt,1-Math.exp(-dt*8));
- gLoad=mix(gLoad,clamp(cos(bank+spin)+abs(turnRate)*2.2+(pitch-previous)/dt*1.84,-3.4,8.9),1-Math.exp(-dt*6));
+ const lateralG=abs(turnRate)*(2.58+clamp((speed-76)/190)*2.02+(brake?1.18:0));
+ gLoad=mix(gLoad,clamp(cos(bank+spin)+lateralG+(pitch-previous)/dt*1.84,-3.4,8.9),1-Math.exp(-dt*6));
+ cinema.load=mix(cinema.load,clamp((abs(gLoad)-3.35)/2),1-Math.exp(-dt*9));
+ cinema.shake=mix(cinema.shake,cinema.load,1-Math.exp(-dt*8));
  axes=basis(yaw,pitch,bank+spin);
  if(duel)tickBattle(dt);
  updateCannon(dt);
  if(piloting()&&time-lastTrail>.024){
   for(let i=0;i<2;i++){
-   let a=paths[i];a.push([wingPosition(2*i-1),time]);
+   let a=paths[i];a.push([wingPosition(2*i-1),time,cinema.load,cinema.load>.04?wingPosition(2*i-1,.8,(1-2*i)*outerTip()[0]*.23,.79):null]);
    while(a.length&&time-a[0][1]>1.85)a.shift()
   }
-  lastTrail=time;
+  damageTrail();lastTrail=time;
   if(P[1]<21&&under===0){
    for(let k of [-1,1])vapor(at(P,axes,k*4,-P[1]+2,-7),.47,.52+Math.random()*.41,2,at([0,0,0],axes,k*(16+Math.random()*23),17+Math.random()*18,-17))
   }
@@ -2275,14 +2547,15 @@ function simulate(dt){
   if(m.target&&!m.target.dead)v=unit(plus(m.target.p,m.p,-1));
   else if(!duel&&!m.level)v[1]-=max(0,m.age-1.28)*.65;
   let next=plus(m.p,v,step);
-  if(duel&&(hitRival(m.p,next,spec.damage)||m.age>max(2.75,2*spec.range/spec.speed+.5))){shots.splice(i,1);continue}
+  const struck=duel&&hitRival(m.p,next,spec.damage);
+  if(duel&&(struck||m.age>max(2.75,2*spec.range/spec.speed+.5))){freezeShot(m,next,!!struck);shots.splice(i,1);continue}
   let hit=next[1]<terrain(next)+1;
   if(hit){
    let a=m.p,b=next;
    for(let k=0;k<7;k++){let q=scale(plus(a,b),.5);if(q[1]>terrain(q))a=q;else b=q}
-   b[1]=terrain(b)+1;impact(b,spec)
+   b[1]=terrain(b)+1;impact(b,spec);freezeShot(m,b,true)
   }
-  if(hit||m.age>8){shots.splice(i,1);continue}
+  if(hit||m.age>8){if(!hit)freezeShot(m,next,false);shots.splice(i,1);continue}
   m.trail+=step;
   const gap=spec.burst>1?11:8;
   if(m.trail>gap){vapor(m.p,spec.burst>1?1.48:1.95,2.3*spec.scale,0,[2,6,0],spec.trail);m.trail%=gap}
@@ -2317,6 +2590,7 @@ function camera(){
   lens=H*(upright?.71:.91);
   eye=at(P,cam,upright?0:-.172*d*W/lens,(upright?-.146:.035)*d*H/lens,-d);return
  }
+ if(specialView())return;
  if(sortie)lens*=1-.04*abs(turnRate);
  let side=show*(.735+.034*sin(time*.23));
  let aim=yaw-(side+turnRate*.135+.285*followShot*(1-show))*chase;
@@ -2330,7 +2604,7 @@ function camera(){
  let lift=(duel?(sortie?.225:.172):mix(.100,.102,show))*chase;
  eye=at(P,cam,0,lift*distance,-distance);
  if(pit>0)eye=plus(eye,axes[1],pit*2.31);
- eye[1]=max(eye[1],terrain(eye)+3.2)
+ eye[1]=max(eye[1],terrain(eye)+3.2);trimView()
 }
 
 
@@ -2623,8 +2897,9 @@ function ribbon(a,b,r,r2,c,op=1){
  poly([plus(a,side,r),plus(a,side,-r),plus(b,side,-r2),plus(b,side,r2)],c,op)
 }
 function craft(){
- if(views[2]>.79||duel&&duel.down)return;
- let opacity=-clamp((.79-views[2])*6);
+ if(cinema.kind||views[2]>.79&&orbit.blend<.52||duel&&duel.down)return;
+ let opacity=orbit.blend>=.52?-1:-clamp((.79-views[2])*6);
+ if(!hangar)wingEffects();
  let light=hangar?at([0,0,0],cam,-.38,.75,-.55):[.356,.63,.69];
  articulate();
  for(let group of airframe.mesh){
@@ -2670,21 +2945,28 @@ function effects(){
   puff(t.p,radius,0xfffbc3)
  }
  for(let j=0;j<2;j++){
-  let trail=paths[j],a=wingPosition(2*j-1);
+  let trail=paths[j],a=wingPosition(2*j-1),lastMist=null,oldWidth=0;
   for(let i=trail.length-1;i>=0;i--){
-   let [p,stamp]=trail[i],b=time-stamp,k=clamp(1-b/1.85);
+   let [p,stamp,strength,mist]=trail[i],b=time-stamp,k=clamp(1-b/1.85);
+   if(mist&&b<.28){
+    const fade=clamp(1-b/.28),radius=strength*(.36+fade*1.95);
+    if(lastMist)ribbon(lastMist,mist,oldWidth,radius,0xfffce9,fade*strength*.68);
+    oldWidth=radius;lastMist=mist
+   }else lastMist=null;
    let t=plus(p,[b*3,b*1.68+sin(time*3.5+b*4)*b*.43,0]);
    let width=max(.085,hypot(...plus(eye,t,-1))/lens*.54);
    ribbon(a,t,width,width,0xfff6dc,min(1,k*1.7));a=t
   }
  }
  for(let m of shots){
+  if(cinema.kind==='missile'&&m===cinema.shot){missileMesh(m);continue}
   let v=m.dir||m.v,p=m.p,s=m.weapon.scale,color=m.weapon.burn;
   ribbon(plus(p,v,7*s),plus(p,v,-7*s),.24,1.4*s,0xfff4e0);
   ribbon(plus(p,v,-5*s),plus(p,v,-41*s),3.35*s,.1,color);
   puff(plus(p,v,-8*s),3.6*s,color);puff(plus(p,v,-10*s),1.96*s,0xffffff)
  }
  for(let f of smoke){
+  if(cinema.kind&&distanceTo(f.p,eye)<41)continue;
   let t=f.age/f.life,r=f.r*(.58+2.25*t),c=f.kind===0?f.tint:f.kind===1?(f.s>.6?0x453449:0x675062):f.kind===2?0xf8ffe5:f.s>.38?0xff962c:0x462639;
   if(f.kind>1&&f.p[1]<0)continue;
   puff(f.p,r,c,min(1,(1-t)*1.4),f.kind===2?1.5:1,f.s*6)
@@ -3028,7 +3310,7 @@ function cockpit(){
  function lamp(x,y,s,on,col){
   box(x-13,y-2,27,9,'#0c0c1a');box(x-12,y-1,25,7,on?col:'#392938');label(s,x,y,on?'#231529':'#926463')
  }
- for(let [j,s,on,c] of [[-2,'LOW',clearance<70,'#ff6351'],[-1,'G LIM',abs(gLoad)>5,orange],[0,'SYS',!avoid,'#8be2be'],[1,'MSL',rails.every(t=>t>0)||fireLight>0,'#ff6245'],[2,'AB',thrust>.55,orange]])lamp(j*30,5,s,on,c);
+ for(let [j,s,on,c] of [[-2,'LOW',clearance<70,'#ff6351'],[-1,'G LIM',abs(gLoad)>5,orange],[0,damageLevel()===2?'FIRE':damageLevel()?'DMG':'SYS',damageLevel()?reducedMotion.matches||sin(time*10)>-.42:!avoid,damageLevel()?'#ff573e':'#8be2be'],[1,'MSL',rails.every(t=>t>0)||fireLight>0,'#ff6245'],[2,'AB',thrust>.55,orange]])lamp(j*30,5,s,on,c);
  if(narrow&&DW<371){let t=DW/371;ctx.scale(t,1)}
  radar(0,69,43);
  let x=-145,y=47;
@@ -3072,6 +3354,7 @@ function cockpit(){
 function instrumentation(){
  if(briefing){ctx.clearRect(0,0,DW,DH);return}
  ctx.clearRect(0,0,DW,DH);
+ if(cinema.kind||orbit.blend>.5){cineHUD();if(duel)alertOverlay();return}
  if(views[2]>.55){ctx.globalAlpha=ease((views[2]-.55)/.45);cockpit();ctx.globalAlpha=1}
  if(views[0]>.9){
   let x=28,y=duel?87:33;label('N',x,y-16,'#ffefc8',2);line(x,y,x-5,y+12,ice);line(x,y,x+5,y+12,ice);line(x,y,x,y+16,ice)
@@ -3080,7 +3363,7 @@ function instrumentation(){
   let x=(1+controlX)*DW*.5,y=(1+controlY)*DH*.5;
   circle(x,y,12,ice,false);circle(x,y,2,ice)
  }
- if(duel)battleHUD();
+ if(duel){battleHUD();alertOverlay()}
  $('hints').classList.toggle('pit',views[2]>.5);
  $('gunKey').classList.toggle('lit',spaceHeld||touchGun||time<flashUntil+.12&&flashUntil>0);
  $('viewKey').classList.toggle('lit',blend<1);
@@ -3140,18 +3423,30 @@ function steer(e){
  if(!active()||!piloting())return;
  takeControl();controlX=clamp(e.clientX/innerWidth*2-1,-1,1);controlY=clamp(e.clientY/innerHeight*2-1,-1,1)
 }
+let viewDrag=null;
+screenEl.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
 screenEl.addEventListener('contextmenu',e=>e.preventDefault());
 screenEl.addEventListener('pointermove',e=>{
- if(briefing||paused)return; if(e.pointerType==='mouse'&&!e.target.closest('button')||e.pointerId===steeringId)steer(e)
+ if(briefing||paused)return;
+ if(viewDrag?.id===e.pointerId){
+  if(orbit.id===null&&hypot(e.clientX-viewDrag.x,e.clientY-viewDrag.y)>7)lookAround('touch',e.pointerId,viewDrag.x,viewDrag.y);
+  if(orbit.id===e.pointerId)dragOrbit(e.clientX,e.clientY);
+  return
+ }
+ if(e.pointerType==='mouse'&&orbit.id==='mouse'){dragOrbit(e.clientX,e.clientY);return}
+ if(e.pointerType==='mouse'&&!e.target.closest('button')||e.pointerId===steeringId)steer(e)
 });
 screenEl.addEventListener('mousedown',e=>{
  if(e.target.closest('button')||!active()||!piloting()||e.sourceCapabilities?.firesTouchEvents)return;
- e.preventDefault();takeControl();
+ e.preventDefault();
+ if(e.button===1){lookAround('mouse','mouse',e.clientX,e.clientY);return}
+ takeControl();
  if(e.button===0){held=0;mouseLeft=true}
  if(e.button===2&&!mouseRight){mouseRight=true;fire()}
 });
 window.addEventListener('mouseup',e=>{
  if(e.button===0&&mouseLeft){if(held<=.17)barrel();held=0;mouseLeft=false}
+ if(e.button===1&&orbit.id==='mouse')releaseOrbit();
  if(e.button===2)mouseRight=false
 });
 screenEl.addEventListener('pointerdown',e=>{
@@ -3173,7 +3468,7 @@ function releaseButton(btn,id){
  if(btn.id==='cannon'||btn.id==='gunKey'||btn.id==='missionGun')touchGun=heldPointers.has($('cannon'))||heldPointers.has($('gunKey'))||heldPointers.has($('missionGun'))
 }
 function holdGun(){touchGun=true;startGun()}
-for(const [id,action] of [['freeRound',switchWeapon],['missionRound',switchWeapon],['mobileRound',switchWeapon],['choose',changeTarget],['track',()=>{tracking=true}],['counter',flares],['missionGun',holdGun],['missionView',switchView],['missionFire',fire],['view',switchView],['viewKey',switchView],['roll',barrel],['fire',fire],['cannon',holdGun],['gunKey',holdGun],['boost',()=>{takeControl();tapBoost=true}]]){
+for(const [id,action] of [['arenaFlare',flares],['freeRound',switchWeapon],['missionRound',switchWeapon],['mobileRound',switchWeapon],['choose',changeTarget],['track',()=>{tracking=true}],['counter',flares],['missionGun',holdGun],['missionView',switchView],['missionFire',fire],['view',switchView],['viewKey',switchView],['roll',barrel],['fire',fire],['cannon',holdGun],['gunKey',holdGun],['boost',()=>{takeControl();tapBoost=true}]]){
  const button=$(id);
  button.addEventListener('pointerdown',e=>{
   if(!active()||!piloting()||e.button!==0||heldPointers.has(button))return;
@@ -3181,9 +3476,15 @@ for(const [id,action] of [['freeRound',switchWeapon],['missionRound',switchWeapo
   heldPointers.set(button,e.pointerId);
   button.classList.add('press');
   if(button.hasPointerCapture?.(e.pointerId)===false&&e.isTrusted)button.setPointerCapture(e.pointerId);
+  if((id==='view'||id==='missionView')&&e.pointerType!=='mouse'){
+   viewDrag={id:e.pointerId,x:e.clientX,y:e.clientY};return
+  }
   action()
  });
- button.addEventListener('lostpointercapture',e=>releaseButton(button,e.pointerId));
+ button.addEventListener('lostpointercapture',e=>{
+  if(viewDrag?.id===e.pointerId){viewDrag=null;releaseOrbit()}
+  releaseButton(button,e.pointerId)
+ });
  // Support activation from keyboard navigation or assistive technology.
  button.addEventListener('click',e=>{
   if(e.detail!==0||!active()||!piloting())return;
@@ -3192,7 +3493,13 @@ for(const [id,action] of [['freeRound',switchWeapon],['missionRound',switchWeapo
   else if(id!=='boost'&&id!=='track')action()
  })
 }
-function endPress(e){for(const button of heldPointers.keys())releaseButton(button,e.pointerId)}
+function endPress(e){
+ if(viewDrag?.id===e.pointerId){
+  if(orbit.id===e.pointerId)releaseOrbit();
+  else if(e.type==='pointerup'&&piloting())switchView();
+  viewDrag=null
+ }
+ for(const button of heldPointers.keys())releaseButton(button,e.pointerId)}
 window.addEventListener('pointerup',endPress,true);
 window.addEventListener('pointercancel',endPress,true);
 const keyMap={KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',ArrowLeft:'left',ArrowRight:'right',
@@ -3218,6 +3525,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)openHangar();return
  }
  const action=flightKey(e);if(!action)return;
+ if(cinema.end&&duel?.complete&&(action==='gun'||action==='view'||action==='start')){e.preventDefault();if(!e.repeat)skipFinal();return}
  if(action==='start'&&e.target?.tagName==='BUTTON')return;
  e.preventDefault();if(e.repeat)return;
  if(briefing){
@@ -3239,17 +3547,18 @@ window.addEventListener('keydown',e=>{
  if(!piloting())return;
  if(action==='gun'){if(!spaceHeld){spaceHeld=true;startGun()}}
  else if(action==='view')switchView();
- else if(action==='missile')fire();
+ else if(action==='missile'){cinema.hold=true;fire()}
  else if(action==='target')changeTarget();
  else if(action==='flare')flares();
  else{keys.add(action);takeControl()}
 },true);
 window.addEventListener('keyup',e=>{
- let key=flightKey(e);keys.delete(key);
+ let key=flightKey(e);keys.delete(key);if(key==='missile')cinema.hold=false;
  if(key==='track'&&sortie)controlX=controlY=0;
  if(key==='gun'){spaceHeld=false;e.preventDefault()}
 },true);
 function resetInput(){
+ clearCamera();viewDrag=null;
  $('switchNote').hidden=true;
  keys.clear();tracking=false;
  mouseLeft=mouseRight=tapBoost=spaceHeld=touchGun=false;held=0;steeringId=-1;controlX=controlY=0;
@@ -3266,7 +3575,7 @@ function animate(now){
  let dt=prev?(now-prev)/1000:1/60;prev=now;
  if(document.hidden||!active()){prev=0;requestAnimationFrame(animate);return}
  if(paused||duel?.complete&&time>=duel.reveal){resultScreen();requestAnimationFrame(animate);return}
- let elapsed=clamp(dt,.001,.15);
+ let elapsed=clamp(dt,.001,.15)*reelSpeed();
  let sub=Math.ceil(elapsed*90);
  for(let j=0;j<sub;j++)simulate(elapsed/sub);
  draw();soundUpdate();
