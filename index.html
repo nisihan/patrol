@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Patrol 8.0 • Squadron Hangar</title>
+<title>Patrol 9.0 • Changing Skies</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#211d38;--ivory:#fff2cb;--coral:#ff835c;--unit:clamp(1px,.16vw,3px)}
@@ -586,6 +586,85 @@ body.deckPhase :is(#flightTools,#touch,#switchNote),body.deckPhase #screen:has(#
  #openRack span{font-size:.8em}
  #inspectBar{font-size:2.52vw}
 }
+/* Weather station and the four travel-postcard selectors. */
+#brief #openAtlas{display:flex;align-items:center;gap:.85em;width:100%;margin-bottom:.44em;height:3.1em;text-align:left;padding:0 .87em 0 .5em;background:#30354e;color:#fff5da;font-weight:700;letter-spacing:.033em;box-shadow:inset 3px 0 #ffce79,inset 0 -2px #0e172c}
+#zoneArt{width:4.1em;height:2.32em;image-rendering:pixelated}
+#openAtlas span{margin-left:auto;color:#ffce79;letter-spacing:.045em;font-size:.94em}
+#openAtlas kbd,#atlas kbd{color:inherit;border-color:currentColor;font-size:.83em;box-shadow:none}
+#brief #openAtlas:hover,#brief #openAtlas:focus-visible{background:#515979}
+#atlas{position:absolute;inset:0;z-index:8;--g:max(4vw,env(safe-area-inset-left));--dock:min(21vh,14.5vw);--foot:max(4.2vh,env(safe-area-inset-bottom));--pad:max(3.4vh,env(safe-area-inset-top));font-size:clamp(11px,min(1.13vw,2vh),19px);font-weight:600}
+#atlas header{position:absolute;top:var(--pad);left:var(--g);display:flex;align-items:center;gap:1.45em}
+#atlas h1{margin:0;color:#fff5cf;letter-spacing:.035em;font:700 1.1em/1.5 'Press Start 2P',monospace;text-shadow:0 3px #251d38,2px 0 #251d38,0 -2px #251d38,-2px 0 #251d38,0 5px #663049}
+#atlasBack{padding:.86em 1em}
+#atlas button:focus-visible,#atlas button:not(:disabled):hover{outline:2px solid #fffbd8;outline-offset:2px}
+#weatherPanel{position:absolute;top:calc((100% - var(--foot) - var(--dock))/2 + 4.75vh);transform:translateY(-50%);left:var(--g);width:min(36.8vw,64vh,610px);padding:1.42em 1.54em}
+#weatherPanel:before{background:var(--place)}
+#weatherPanel h2{color:var(--place);margin:.84em 0 .42em;font:700 1.48em/1.26 'Press Start 2P',monospace;letter-spacing:.05em;text-shadow:0 3px #612c45}
+#placeInfo{font-size:.96em;min-height:2.75em;margin:.55em 0 .65em;line-height:1.37}
+.wxLabel{display:flex;justify-content:space-between;align-items:center;color:#91acd2;letter-spacing:.09em;font-size:.9em}
+#wxRead{color:#9bf7de;letter-spacing:.05em}
+.choiceRow{display:flex;gap:.34em;margin:.48em 0 .94em}
+.choiceRow button{flex:1;padding:.92em .06em;color:#edf6fc;font-weight:bold;font-size:.92em;background:#2b3953;box-shadow:inset 0 -2px #0e192e}
+.choiceRow button[aria-pressed=true]{color:#102338;background:#8ef9df}
+#timeChoices button[aria-pressed=true]{background:#ffd687}
+#wxLine{height:3px;background:#2b3953;margin:-.5em 0 1.15em}
+#wxProgress{display:block;height:100%;background:var(--sea)}
+#useWorld{width:100%;padding:.9em;background:#ffdd89;color:#231d32;font-size:1.07em;letter-spacing:.08em;font-weight:700;box-shadow:inset 0 -4px #da7847,inset 0 2px #fff2bc}
+#useWorld kbd{margin-left:.45em}
+#mapCards{position:absolute;left:var(--g);right:var(--g);bottom:var(--foot);height:var(--dock);display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:minmax(0,1fr);gap:.98em}
+#mapCards button{position:relative;min-height:0;overflow:hidden;border:2px solid #23243a;min-width:0;display:flex;flex-direction:column;align-items:stretch;background:#18223a;box-shadow:0 5px #151226b8}
+#mapCards canvas{display:block;width:100%;flex:1;height:0;min-height:0;image-rendering:pixelated}
+#mapCards span{display:flex;align-items:center;justify-content:center;letter-spacing:.12em;height:2.44em}
+#mapCards [aria-pressed=true]{background:var(--mark);color:#132139;border-color:var(--mark);box-shadow:0 0 0 2px #fff1bc,0 .4em #161830;transform:translateY(-.35em)}
+#mapCards button:disabled{filter:saturate(.22) brightness(.68);cursor:default}
+body.briefing:not(.loading) #screen canvas#deck{display:block!important}
+@media(min-aspect-ratio:11/10){
+ #brief #route{max-height:10.5vh;margin:.53em auto}
+ #brief #heroLogo{max-height:10.8vh;object-fit:contain}
+ #brief #briefText{margin:.59em 0 .76em;line-height:1.34}
+ #brief #tourList{margin-bottom:.64em}
+}
+@media(min-aspect-ratio:11/10) and (max-height:710px){
+ #brief #route{max-height:7vh}
+ #brief #heroLogo{max-height:8vh;margin-bottom:1vh}
+ #brief #openAtlas{height:2.75em}
+ #weatherPanel{width:40vw;padding:1em 1.1em}
+ #weatherPanel h2{font-size:1.38em;margin:.53em 0 .4em}
+}
+@media(min-aspect-ratio:11/10) and (max-height:560px){
+ #brief #route,#placeInfo{display:none}
+ #atlas{font-size:clamp(9px,2.43vh,13px)}
+ #weatherPanel{width:min(45vw,89vh);top:calc((100% - var(--foot) - var(--dock))/2 + 5.65vh)}
+ #weatherPanel h2{margin:.47em 0 .59em}
+ .choiceRow{margin:.26em 0 .58em}
+ .choiceRow button{padding:.78em .08em}
+ #wxLine{margin-bottom:.68em}
+ #useWorld{padding:.65em}
+}
+@media(pointer:coarse),(max-width:780px){#atlas kbd,#openAtlas kbd{display:none}}
+@media(max-aspect-ratio:11/10){
+ #atlas{--dock:clamp(58px,15vw,12vh);--foot:3vh;--g:4vw;font-size:clamp(11px,min(3.3vw,1.68vh),16px)}
+ #weatherPanel{transform:none;top:auto;bottom:var(--foot);width:auto;right:var(--g);padding:1.06em 1.22em}
+ #weatherPanel h2{font-size:1.32em;margin:.6em 0 .46em}
+ #weatherPanel p{min-height:0;font-size:.88em;margin:0 0 .86em}
+ #atlas:not([hidden]){display:flex;flex-direction:column-reverse;gap:1.15em;padding:0 var(--g) var(--foot)}
+ #atlas #weatherPanel,#atlas #mapCards{position:relative;inset:auto;flex:none}
+ #mapCards{gap:1.25vw}
+ #mapCards span{font-size:clamp(8px,2.21vw,13px);letter-spacing:0}
+ #atlas h1{font-size:1em}
+ #brief #route{max-height:6.6vh;margin:.49em auto}
+ #brief #openAtlas{height:2.93em}
+ #brief #heroLogo{max-height:9.5vh;object-fit:contain}
+ #brief #briefText{line-height:1.29;margin:.5em 0}
+ #brief #preflight{bottom:3.35vh}
+}
+@media(max-aspect-ratio:11/10) and (max-height:720px){
+ #placeInfo,#brief #route{display:none}
+ #brief #preflight{font-size:clamp(10px,1.87vh,13px)}
+ #brief #heroLogo{max-height:8vh}
+ .choiceRow{margin:.36em 0 .74em}
+}
+@media(max-height:385px){#brief #openAtlas,#brief #openHangar,#brief #openRack{height:2.47em}#brief #briefText{display:none}#weatherPanel{padding:.65em 1em}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Press+Start+2P&amp;display=swap" media="print" onload="this.media='all'">
 </head>
@@ -641,14 +720,30 @@ body.deckPhase :is(#flightTools,#touch,#switchNote),body.deckPhase #screen:has(#
    <div class="orderHead"><strong id="opName"></strong><span id="opTime"></span></div>
    <canvas id="route" width="246" height="75" aria-label="Flight plan across the lake basin"></canvas>
    <p id="briefText">Fly with Lark 2. Break two enemy formations, then take down their ace, Ember.</p>
+   <button type="button" id="openAtlas" aria-keyshortcuts="G" title="Map and weather (G)"><canvas id="zoneArt" width="61" height="36" aria-hidden="true"></canvas><b id="zone">LAKE / LIVE</b><span>MAP + WX <kbd>G</kbd></span></button>
    <button id="openHangar" type="button" aria-keyshortcuts="H" title="Select aircraft (H)"><canvas width="76" height="68" aria-hidden="true"></canvas><b id="currentJet"></b><span>HANGAR <kbd>H</kbd></span></button>
    <button id="openRack" type="button" aria-keyshortcuts="E" title="Choose missiles (E)"><canvas width="180" height="48" aria-hidden="true"></canvas><b data-weapon></b><span>MISSILES <kbd>E</kbd></span></button>
    <button id="launch" type="button"><b>▶▶</b> LAUNCH MISSION <kbd>ENTER</kbd></button>
    <div class="altModes"><button id="freeStart" type="button">ARCADE <kbd>A</kbd></button><button id="practice" type="button" title="Skip combat and practice landing" hidden>LANDING</button><button id="battleStart" type="button">BATTLE <kbd>B</kbd></button></div>
   </div>
-  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V8.0</span><i></i></div>
+  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V9.0</span><i></i></div>
  </div>
  <button type="button" id="flightData" aria-label="Select aircraft"><canvas id="insignia" width="28" height="19"></canvas> LARK 1 &nbsp; / &nbsp; <b id="briefJet"></b></button>
+</section>
+<section id="atlas" aria-label="Flight plan" hidden>
+ <header><button type="button" id="atlasBack" class="plate">BACK <kbd>ESC</kbd></button><h1>FLIGHT PLAN</h1></header>
+ <section id="weatherPanel" class="order">
+  <div class="wxLabel"><span>LOCATION</span><span id="wxRead"></span></div>
+  <h2 id="placeTitle"></h2>
+  <p id="placeInfo"></p>
+  <div class="wxLabel">TIME OF DAY <kbd>T</kbd></div>
+  <div id="timeChoices" class="choiceRow" role="group" aria-label="Time of day"></div>
+  <div class="wxLabel">WEATHER <kbd>Y</kbd></div>
+  <div id="wxChoices" class="choiceRow" role="group" aria-label="Weather"></div>
+  <div id="wxLine"><i id="wxProgress"></i></div>
+  <button type="button" id="useWorld">APPLY PLAN <kbd>ENTER</kbd></button>
+ </section>
+ <div id="mapCards" role="group" aria-label="Region"></div>
 </section>
 <section id="hangar" aria-label="Aircraft select" hidden>
  <header id="hangTitle">
@@ -747,7 +842,7 @@ function generate(kind,n,cell,az){
   x*=k;y*=k;let i=floor(x),j=floor(y),u=smooth(x-i),v=smooth(y-j);
   return lerp(lerp(hash(i,j,k),hash(i+1,j,k),u),lerp(hash(i,j+1,k),hash(i+1,j+1,k),u),v)
  }
- const L=n*n,idx=(x,y)=>((x+n)%n)+((y+n)%n)*n,send=v=>postMessage({progress:v});
+ const L=n*n,idx=(x,y)=>((x+n)%n)+((y+n)%n)*n,send=v=>postMessage({kind,progress:v});
  if(kind===1){
   // Overlapping irregular domes, stored as a signed height for fast volume traversal.
   let field=new Float32Array(L).fill(-440),rg=new Float32Array(2*L);
@@ -768,6 +863,7 @@ function generate(kind,n,cell,az){
   }
   postMessage({rg},[rg.buffer]);return
  }
+ const mesa=kind===2,ice=kind===3,reef=kind===4;
  const H=new Float32Array(L),wood=new Float32Array(L),rock=new Float32Array(L),rgb=new Uint8Array(L*4);
  // A winding lake basin splits two ridgelines. All noise frequencies tile on the torus.
  for(let j=0;j<n;j++){
@@ -788,6 +884,35 @@ function generate(kind,n,cell,az){
    let massif=max(alpine,wall*fade(.09,.37,a+.12*rough));
    let h=min(flats,102+92*b)+massif*(220+620*a+635*ridges+540*rough)+fade(.021,.122,shoal)*(55+rough*153);
    h+=fade(-9,36,h)*(rough*64+(rand()-.5)*3.1);
+   // Distances are wrapped before carving the new flight corridors.
+   const radius=sqrt(min(u,1-u)**2+min(v,1-v)**2);
+   if(mesa){
+    let dx=u-.047*sin(3*t)-.015*sin(5*t+.3)-.018*warp;
+    const bed=abs(dx-round(dx))+.014*rough;
+    const bank=fade(.009,.034,bed);
+    const table=fade(.028,.075,bed);
+    const butte=.65*b+.35*a+.17*rough;
+    const shelf=fade(.32,.42,butte)*202+fade(.48,.56,butte)*268+fade(.635,.73,butte)*305;
+    const top=table*(shelf*(.24+.76*fade(.081,.148,radius))+60*d);
+    h=-24+bank*(84+rough*62)+top+fade(.009,.017,bed)*(rough*32+8*sin(t*7));
+    if(h>78)h+=9*(.5-(h/54%1))
+   }else if(ice){
+    let dx=u-.069*sin(2*t)-.026*sin(5*t+.08)-.042*warp-.03*(d-.5);
+    const coast=abs(dx-round(dx))+.026*rough;
+    const fjord=fade(.017,.112,coast);
+    const spire=.47*ridges+.29*a+.24*b;
+    const ridge=fade(.054,.217,coast);
+    h=-104+fjord*(242+255*spire+rough*128)+ridge*(235+1210*spire+528*rough);
+    h=h*(.39+.61*fade(.083,.18,radius));
+    if(h>5)h+=rough*56
+   }else if(reef){
+    const atoll=noise(u+.23+.04*warp,v+.13,6);
+    const rim=1-abs(2*atoll-1);
+    const island=.32*rim+.5*b+.18*d+rough*.13;
+    const strand=(island-.59)*490+rough*28;
+    const cliff=fade(.625,.83,island)*(115+265*ridges+180*rough);
+    h=lerp(-62+15*rough,min(25,strand)+cliff,fade(.098,.148,radius));
+   }
    H[k]=max(-135,h);
    wood[k]=noise(u+.102,v,38)*.52+.3*noise(u+.31,v,104)+.18*g;
    rock[k]=((noise(u+.07,v,29)*.5+.32*f+.18*q)-.5)*186;
@@ -797,9 +922,9 @@ function generate(kind,n,cell,az){
  const paint=new Uint8Array(L),tops=new Float32Array(H);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
   let k=j*n+i,h=H[k];
-  if(h<7||h+rock[k]>590||wood[k]+rand()*.18<.518||rand()>.32)continue;
+  if(mesa||h<7||h+rock[k]>(ice?385:590)||wood[k]+rand()*.18<.518||rand()>.32)continue;
   let col=rock[k]+rand()*44, pine=rand()<.14+fade(210,540,h)*.52;
-  let tint=pine?4:col>41?1:col<6?3:2;
+  let tint=ice?4:reef?2:pine?4:col>41?1:col<6?3:2;
   let tall=pine?20+rand()*22:10+rand()*16,r=pine?1.03:1.2+rand()*.68;
   for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
    let id=idx(i+x,j+y),v=h+tall*(1-(x*x+y*y)/(r*r))+(rand()-.5)*3;
@@ -808,7 +933,22 @@ function generate(kind,n,cell,az){
  }
  send(.56);
  // Each biome uses its own small ramp indexed by light, height and cast shadow.
- const pal=[
+ const pal=(mesa?[
+  ['673644','a6573f','d37945','f69750','ffbe75','ffe1a4'],
+  ['55263d','7f3842','ae4840','df6637','fb9250','ffb55e'],
+  ['572939','833e3b','a54f38','c46a3f','ee9e5d','ffc77e'],
+  ['633041','8a4042','be5e3f','eb814b','ffad5d','ffdb8d']
+ ]:ice?[
+  ['243758','34557a','587598','91b8cc','baddea','ddf5fa'],
+  ['4c6291','6883ab','95b3d4','c1dfed','e3f6ff','fffceb'],
+  ['222b48','31496c','476588','6584a0','9bbbd1','c6e4e3'],
+  ['192741','284360','385e74','528781','77a9ab','a1d0d1']
+ ]:reef?[
+  ['15465b','266757','3f885f','61b16c','9dd477','c9e490'],
+  ['16405a','17545a','1e7261','349155','67bc57','b4db63'],
+  ['927072','bf9276','dda779','f8ce84','ffeaab','fff3d5'],
+  ['253c52','4c555e','77716c','9d8f81','beaa82','e3c994']
+ ]:[
  ['583f58','805056','ad6240','d99346','efbc63','ffda86'],
  ['5c364c','893a43','b94b32','df662c','fa9131','ffbf50'],
  ['582b4a','7a3340','a53937','d44b30','f56a2a','ff9a41'],
@@ -817,7 +957,7 @@ function generate(kind,n,cell,az){
  ['3d3454','544562','75617a','957d87','b99d92','e2bba2'],
  ['726589','a899b3','cfc1c9','f9d8c5','ffe8cd','fff3d8'],
  ['8d665e','ae8060','d9955e','f9b76c','ffd386','ffe2a1']
- ].map(a=>a.map(s=>parseInt(s,16)));
+ ]).map(a=>a.map(s=>parseInt(s,16)));
  const sx=sin(az),sz=cos(az);
  let reach=[],ox=[],oy=[];
  for(let l=1;l<670;l+=max(1,l*.16)){reach.push(l*cell*.213);ox.push(round(l*sx));oy.push(round(l*sz))}
@@ -833,12 +973,15 @@ function generate(kind,n,cell,az){
    let type=paint[k]||(h+rock[k]>836?6:h+rock[k]>490||dx*dx+dz*dz>1.27?5:h<6.6?7:0);
    let detail=(rand()-.5)*.92+((y/23)%1-.5)*.47;
    let level=round(2.72+detail+light*2.75-shadeMask*1.49+(type===0?wood[k]-.3:0));
+   if(mesa)type=h<104?0:dx*dx+dz*dz<.28?3:((floor(h/34)+1)%3===1?1:2);
+   if(ice)type=paint[k]?3:h+rock[k]>320+min(590,115*(dx*dx+dz*dz))?1:h<80?0:2;
+   if(reef)type=h<10?2:y>150&&dx*dx+dz*dz>1.3?3:paint[k]?1:0;
    let c0=pal[type][min(5,max(0,level))];
    rgb[k*4]=c0>>16;rgb[k*4+1]=c0>>8;rgb[k*4+2]=c0;rgb[k*4+3]=shadeMask?0:255;
   }
   if(j%48===0)send(.56+j/n*.44)
  }
- postMessage({tops,rgb,paint},[tops.buffer,rgb.buffer,paint.buffer])
+ postMessage({kind,n,cell,tops,rgb,paint},[tops.buffer,rgb.buffer,paint.buffer])
 }
 
 // The terrain pass writes camera depth so particles can disappear behind a ridge.
@@ -868,18 +1011,21 @@ const worldFS=`#version 300 es
 `+common+`
 uniform sampler2D heightTex,albedo,clouds;
 uniform vec4 scars[8];
-uniform int daylight;
+uniform int daylight,region;
+uniform vec4 wx;
+uniform vec2 drift;
+uniform float pulse;
 uniform vec3 sun;
 const float world=12288.;
 const float ceiling=440.;
 const float farT=12300.;
-vec2 uv(vec2 p){return p/world+vec2(.5/1536.);}
-float land(vec2 p){
- float h=textureLod(heightTex,uv(p),0.).r;
- if(daylight!=3)return h;
- return mix(-52.,h*.55-105.,smoothstep(1460.,2460.,length(p)));
+vec2 uv(vec2 p){return p/world+vec2(.5/float(textureSize(heightTex,0).x));}
+float land(vec2 p){return textureLod(heightTex,uv(p),0.).r;}
+vec2 cloud(vec2 p){
+ vec2 d=textureLod(clouds,(p+drift)/world,0.).rg;
+ d.x+=wx.x*min(108.,(315.-d.x)*.36);
+ return d;
 }
-vec2 cloud(vec2 p){return textureLod(clouds,(p+vec2(tm*5.,tm*1.8))/world,0.).rg;}
 float noise(vec2 p){
  vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
@@ -976,13 +1122,15 @@ vec3 lake(vec3 p,float depth,vec3 rd,float glow,float shadeMask){
  float rippleSize=clamp(eye.y*.0033,.23,1.);
  float w=hash(floor(uvw/(vec2(32.,5.)*rippleSize)+vec2(0.,tm*.63)));
  float ripple=sin(tm*1.8+dot(s,vec2(.022,.012)))+sin(tm*2.32+s.x*.069);
- float b=depth+ripple*1.4+w*2.;
+ float b=depth+ripple*(1.4+wx.z)+w*2.;
  vec3 c=vec3(40,65,104);
  if(b<88.)c=vec3(37,89,124);
  if(b<47.)c=vec3(39,126,147);
  if(b<24.)c=vec3(59,164,171);
  if(b<13.)c=vec3(113,196,185);
  if(b<6.)c=vec3(170,222,190);
+ if(region==3&&b<40.)c=mix(c,vec3(38.,218.,202.),.39);
+ if(region==2)c=mix(c,vec3(17.,68.,114.),.46);
  float facing=dot(normalize(rd.xz+.00001),normalize(sun.xz));
  float stripe=noise(vec2(uvw.x*.009,uvw.y*.071+tm*.48));
  float low=1.-smoothstep(.02,.68,-rd.y+.074*(stripe-.5));
@@ -997,7 +1145,7 @@ vec3 lake(vec3 p,float depth,vec3 rd,float glow,float shadeMask){
  c=mix(c,vec3(24,35,70),shadeMask*.42);
  if((stripe*.38+w*.62)>.882&&shadeMask<.8)c=mix(c,vec3(254,244,197),.87);
  if(path>.1&&w*.5+stripe*.45+path*.41>.792+shadeMask*.36)c=path>.78?vec3(255,251,185):vec3(255,212,114);
- if(daylight==3&&b>20.){
+ if(region==3&&b>20.){
   c=mix(c,vec3(15,111,145),.48);
   float swell=sin(s.y*.15+tm*1.5+stripe*1.5)+sin(.076*s.x+.033*s.y+tm*.74);
   if(swell>1.72&&w>.31)c+=vec3(50.,68.,71.);
@@ -1012,6 +1160,7 @@ vec3 lake(vec3 p,float depth,vec3 rd,float glow,float shadeMask){
    c=mix(c,vec3(207,241,230),band(froth*(.6+.46*w)*(1.-smoothstep(484.,840.,wake)),5.));
   }
  }
+ if(wx.z>.1&&w+stripe*.37>1.24-wx.z*.22)c+=vec3(50,77,84)*wx.z;
  if(b<2.5+ripple||abs(b-6.-ripple*1.58)<.69&&w>.32)c=vec3(233,239,198);
  vec2 d=jet.xz-s,dir=normalize(jf.xz+.00001);
  float back=dot(d,dir),side=abs(dot(d,vec2(dir.y,-dir.x)));
@@ -1043,6 +1192,40 @@ vec3 polarSky(vec3 ray){
   base=stone>.66?vec3(176,217,229):vec3(222,249,231);
  }
  return base;
+}
+// A broken storm ceiling, mist in the valleys and light behind distant rain.
+vec3 atmosphere(vec3 c,vec3 ray,float t,bool clearSky,bool bank){
+ if(wx.x<.002)return c;
+ float cover=wx.x;
+ float night=daylight==2?.43:1.;
+ float lum=dot(c,vec3(.26,.6,.14));
+ float frost=wx.w;
+ float storm=wx.z;
+ vec3 veil=mix(vec3(189,206,218),vec3(104,128,161),storm)*night;
+ vec3 overcast=mix(vec3(110,137,167),vec3(35,41,75),storm)*night;
+ if(clearSky){
+  vec2 st=(ray.xz/(max(.025,ray.y)+.14))*1.27+drift*.00044;
+  float cell=noise(st)*.55+noise(st*2.4)*.30+noise(st*6.8)*.15;
+  float level=band(cell*1.9-.45,6.);
+  vec3 lid=mix(veil,overcast,band(ray.y*1.35+level*.77,9.));
+  lid+=vec3(23,24,30)*band((.33-cell)*5.,4.);
+  c=mix(c,lid,band(cover*(.73+.48*level),9.));
+  if(pulse>.04&&ray.y>.025){
+   float y=floor(ray.y*210.);
+   float x=ray.x+.34*ray.z+.118*ray.y+.046*(noise(vec2(y*.125,7.))-.5)+.012*(hash(vec2(y,9.))-.5);
+   if(abs(x)<.0027&&ray.y<.44)c+=vec3(185,194,215)*pulse;
+   c+=vec3(63,65,80)*pulse*band(1.-abs(x)*3.3,6.);
+  }
+ }else{
+  vec3 cool=vec3(.65,.79,.94)*lum;
+  if(bank)cool=mix(overcast,veil,band(lum/230.,6.));
+  else cool=mix(c*.68,cool,.39)+vec3(5,12,16);
+  c=mix(c,cool,band(cover*.88,10.));
+ }
+ float height=clearSky?max(0.,ray.y):max(0.,(eye.y+ray.y*t)/1050.);
+ float fog=(wx.y*.88+storm*.64+frost*.55)*smoothstep(185.,3550.,t)*(1.-.63*sat(height));
+ if(clearSky)fog*=1.-smoothstep(.01,.39,ray.y);
+ return mix(c,veil,band(min(.91,fog),12.))+pulse*vec3(15.,19.,24.);
 }
 vec3 lightShift(vec3 c,vec3 ray,bool skyOnly){
  if(daylight==0)return c;
@@ -1112,7 +1295,9 @@ void main(){
    c=mix(c,tint,band(fog,15.));
   }
  }
- pixel=vec4(lightShift(c,rd,cl<=0.&&t>=farT)/255.,1.);
+ bool isSky=cl<=0.&&t>=farT;
+ c=atmosphere(lightShift(c,rd,isSky),rd,t,isSky,cl>0.);
+ pixel=vec4(c/255.,1.);
  float z=max(.2,t*dot(rd,fw));
  gl_FragDepth=1.-.2/z;
 }`;
@@ -1133,9 +1318,10 @@ void main(){
 const meshFS=`#version 300 es
 `+common+`
 in vec4 col;
+uniform float shade;
 void main(){
  if(abs(col.a)<dither())discard;
- pixel=vec4(col.rgb/255.,step(0.,col.a));
+ pixel=vec4(col.rgb*(1.-shade*vec3(.24,.16,.07))/255.,step(0.,col.a));
 }`;
 // Zero alpha in the offscreen target marks airframe pixels for a one-texel keyline.
 const postFS=`#version 300 es
@@ -1150,6 +1336,20 @@ void main(){
  pixel=vec4(c.a>.5&&border<.5?vec3(.098,.078,.164):c.rgb,1.);
 }`;
 
+const maps=[];
+let regionId=0,lightId=0;
+function useMap(i){
+ const site=maps[i];
+ if(!site)return;
+ regionId=i;ground=site.tops;chart=site.rgb;treeCover=site.paint;
+ if(!fb)return;
+ if(!site.gpu){
+  const n=site.n;
+  site.gpu=[texture(0,n,n,gl.R16F,gl.RED,gl.FLOAT,ground,gl.LINEAR),
+            texture(1,n,n,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,chart,gl.NEAREST)]
+ }
+ for(let k=0;k<2;k++){gl.activeTexture(gl.TEXTURE0+k);gl.bindTexture(gl.TEXTURE_2D,site.gpu[k])}
+}
 const gl=scene.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
 let ground,chart,treeCover,worldProg,meshProg,postProg,frame,depth,fb,vao,vbo,W=0,H=0,DW,DH,baseH=342;
 function fail(e){console.error(e);document.body.classList.add('loading');$('phase').textContent=e.message||String(e);$('rail').hidden=true}
@@ -1176,8 +1376,7 @@ function initGL(rg){
  gl.useProgram(worldProg.p);
  gl.uniform1i(worldProg.u.heightTex,0);gl.uniform1i(worldProg.u.albedo,1);gl.uniform1i(worldProg.u.clouds,2);
  gl.uniform3f(worldProg.u.sun,sin(SUN)*cos(.155),sin(.155),cos(SUN)*cos(.155));
- texture(0,N,N,gl.R16F,gl.RED,gl.FLOAT,ground,gl.LINEAR);
- texture(1,N,N,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,chart,gl.NEAREST);
+
  texture(2,512,512,gl.RG16F,gl.RG,gl.FLOAT,rg,gl.LINEAR);
  gl.useProgram(postProg.p);gl.uniform1i(postProg.u.frame,3);
  fb=gl.createFramebuffer();depth=gl.createRenderbuffer();
@@ -1186,7 +1385,7 @@ function initGL(rg){
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,28,0);
  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,12);
  gl.bindVertexArray(null);gl.disable(gl.DITHER);gl.depthFunc(gl.LEQUAL);
- resize()
+ useMap(0);resize()
 }
 function resize(){
  let aspect=innerWidth/max(innerHeight,1),h=round(baseH*clamp(sqrt(1.76/aspect),.76,1.13)),w=max(2,round(h*aspect));
@@ -1203,14 +1402,14 @@ function resize(){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null)
 }
 function height(x,z){
+ const {n:N,cell:CELL}=maps[regionId];
  x=(x/CELL%N+N)%N;z=(z/CELL%N+N)%N;
  const i=floor(x),j=floor(z),s=(i+1)%N,t=(j+1)%N,N0=j*N,N1=t*N;
  const raw=mix(mix(ground[N0+i],ground[N0+s],x-i),mix(ground[N1+i],ground[N1+s],x-i),z-j);
- if(sector!==3)return raw;
- return mix(-52,raw*.55-105,ease(clamp((hypot(x,z)-1460)/1000)))
+ return raw;
 }
 function surface(x,z){
- if(sector===3&&!onDeck()&&abs(x)<69&&abs(z)<220)return x>20&&z>-55&&z<85?94:26;
+ if(regionId===3&&!onDeck()&&abs(x)<69&&abs(z)<220)return x>20&&z>-55&&z<85?94:26;
  return max(0,height(x,z))
 }
 function terrain(p){return surface(p[0],p[2])}
@@ -1403,12 +1602,211 @@ const tours=[
 ];
 let sector=0,ops=originalOps;
 const tour=()=>tours[sector];
+// Flight plan settings are saved separately for each operation.
+const regions=[
+ {name:'AMBER LAKE',tag:'LAKE',tone:'#ffbe68',hint:'Autumn woods and winding bays.'},
+ {name:'RED MESA',tag:'MESA',tone:'#ff9065',hint:'Follow the river between sandstone towers.'},
+ {name:'FROST SOUND',tag:'FJORD',tone:'#91e7ff',hint:'Snow ridges rise above a narrow fjord.'},
+ {name:'JADE REEF',tag:'REEF',tone:'#72fada',hint:'Tropical islands and the Meridian fleet.'}
+];
+const skyNames=['DUSK','DAWN','NIGHT','NOON'],wxNames=['LIVE','CLEAR','MIST','STORM','SNOW'];
+const conditions=[[0,0,0,0],[0,0,0,0],[.47,1,0,0],[1,.3,1,0],[.78,.38,0,1]];
+const front=new Float32Array(4);
+let wxMode=0,wxClock=0,windX=0,windZ=0,flashWX=0,thunderAt=-1,atlasOpen=false,flightPick=null;
+const presets=tours.map((t,i)=>{
+ const val={region:i,light:i,wx:0};
+ try{
+  const o=JSON.parse(localStorage.getItem('patrol.plan.'+t.key));
+  if(o)for(const [k,n] of [['region',4],['light',4],['wx',5]])if(Number.isInteger(o[k])&&o[k]>=0&&o[k]<n)val[k]=o[k]
+ }catch{}
+ if(i===3)val.region=3;
+ return val
+});
+function savePlan(){
+ try{localStorage.setItem('patrol.plan.'+tour().key,JSON.stringify(presets[sector]))}catch{}
+}
+function forecast(clock=wxClock){
+ const seq=regionId===2?[1,2,4,4,1]:regionId===1?[1,1,2,3,1]:[1,2,3,2,1];
+ const phase=clock%100/20,j=floor(phase);
+ return [seq[j],seq[(j+1)%5],ease(clamp((phase-j-.48)/.52))]
+}
+function weatherStep(dt,snap=false){
+ const old=wxClock;wxClock+=dt;
+ const [a,b,v]=forecast(),from=conditions[wxMode||a],to=conditions[wxMode||b];
+ const speed=snap?1:1-Math.exp(-dt*1.08);
+ for(let k=0;k<4;k++)front[k]=mix(front[k],mix(from[k],to[k],v),speed);
+ windX+=dt*(5+front[0]*21);windZ+=dt*(1.8+front[2]*8);
+ const bolt=(wxClock+7.2)%11.8;
+ flashWX=reducedMotion.matches?0:clamp((front[2]-.68)*3)*clamp(1-bolt/.44);
+ if(!briefing&&front[2]>.72&&bolt<dt)thunderAt=wxClock+1.22;
+ if(thunderAt>=0&&wxClock>=thunderAt){if(!briefing)noiseBurst(1.32,.43,61);thunderAt=-1}
+ if(atlasOpen&&(snap||floor(old)!==floor(wxClock)))updateForecast();
+ if(!briefing&&!wxMode&&floor(old/20)!==floor(wxClock/20)&&!duel?.complete&&!onDeck()&&a!==forecast(old)[0])toastWeapon('WX  /  '+wxNames[a])
+}
+function setWorld(o){
+ useMap(o.region);lightId=o.light;wxMode=o.wx;
+ wxClock=windX=windZ=0;thunderAt=-1;weatherStep(0,true);
+ if(briefing)flyby(0);
+ if(atlasOpen)refreshAtlas()
+}
+function cycleWeather(){
+ wxMode=(wxMode+1)%wxNames.length;wxClock=0;thunderAt=-1;
+ presets[sector].wx=wxMode;savePlan();
+ toastWeapon('WX  /  '+wxNames[wxMode]);beep(690,.06)
+}
+function precipitation(){
+ const snow=front[3],rain=front[2],depth=clamp((1760-eye[1])/660);
+ if((snow+rain)*depth<.01)return;
+ const quiet=reducedMotion.matches,angle=atan2(-cam[0][1],cam[1][1]),s=sin(angle),c=cos(angle);
+ const t=wxClock*(quiet?.26:1),light=lightId===2?'#bfd7ff':'#edfeff';
+ const count=min(750,round((rain*.68+snow)*DW*DH*.0027*depth*(onDeck()?.55:1)*(quiet?.38:1)));
+ const fall=snow>rain;
+ ctx.fillStyle=light;
+ for(let i=0;i<count;i++){
+  const seed=(Math.imul(i+17,16807)^Math.imul(i+1205,133337))>>>0;
+  const f=.33+(seed%83)*.008;
+  const x=((i*97.156+t*f*(fall?28:80)+sin(i+t*2.5)*6)%(DW*1.6))-DW*.8;
+  const y=((i*39.735+t*f*(fall?84:535))%(DH*1.65))-DH*.825;
+  const X=round(DW*.5+x*c+y*s),Y=round(DH*.5+y*c-x*s);
+  if(X<0||X>=DW||Y<0||Y>=DH)continue;
+  ctx.globalAlpha=f*(fall?.94:.54);
+  if(fall){const r=f>.86?2:1;ctx.fillRect(X,Y,r,r)}
+  else{
+   const d=round(3+7*f);
+   const vx=s+.2*c+x*.00087,vy=c-.2*s+y*.00087;
+   for(let j=0;j<d;j++)ctx.fillRect(round(X+vx*j),round(Y+vy*j),1,1)
+  }
+ }
+ ctx.globalAlpha=1
+}
+function updateForecast(){
+ const [a,b]=forecast();
+ $('wxRead').textContent=wxMode?'FIXED  /  '+wxNames[wxMode]:wxNames[a]+(a!==b?'  >  '+wxNames[b]+'  '+(20-floor(wxClock%20))+'S':'  /  STEADY');
+ $('wxProgress').style.width=wxMode?'100%':((wxClock%20)*5)+'%'
+}
+function showWorldButton(){
+ $('zone').textContent=regions[regionId].tag+' / '+wxNames[wxMode];
+ $('openAtlas').setAttribute('aria-label','Map and weather: '+regions[regionId].name+' / '+skyNames[lightId]+' / '+wxNames[wxMode]);
+ const g=$('zoneArt').getContext('2d');g.imageSmoothingEnabled=false;
+ g.drawImage(regions[regionId].art,0,0,61,36);
+ $('route').setAttribute('aria-label','Flight plan • '+regions[regionId].name)
+}
+function refreshAtlas(){
+ const r=regions[regionId];
+ $('atlas').style.setProperty('--place',r.tone);
+ $('placeTitle').textContent=r.name;
+ $('placeInfo').textContent=sector===3?'Carrier runway required. Use 01–03 for other maps.':r.hint;
+ for(const [id,n] of [['mapCards',regionId],['timeChoices',lightId],['wxChoices',wxMode]]){
+  Array.from($(id).children).forEach((b,i)=>{
+   b.setAttribute('aria-pressed',String(i===n));
+   b.disabled=id==='mapCards'&&sector===3&&i!==3
+  })
+ }
+ updateForecast()
+}
+function openAtlas(){
+ if(!active()||!briefing||hangar||rackOpen||atlasOpen)return;
+ atlasOpen=true;flightPick={...presets[sector]};resetInput();
+ $('brief').hidden=true;$('atlas').hidden=false;
+ setWorld(flightPick);focusFlight();beep(518,.09)
+}
+function closeAtlas(save){
+ if(save){presets[sector]=flightPick;savePlan()}
+ $('atlas').hidden=true;$('brief').hidden=false;
+ atlasOpen=false;flightPick=null;
+ setWorld(presets[sector]);paintPlan();updateBrief();focusFlight();beep(save?795:344,.09)
+}
+function changeWorld(field,n){
+ if(field==='region'&&sector===3)return;
+ const k=field==='wx'?5:4;
+ flightPick[field]=(n+k)%k;
+ setWorld(flightPick);focusFlight();beep(421+flightPick[field]*73,.06)
+}
+function atlasKey(e){
+ const k=e.code||e.key;
+ if(k==='Tab'||(['Space','Enter','NumpadEnter'].includes(k)&&e.target?.matches?.('button:focus-visible')))return;
+ e.preventDefault();if(e.repeat)return;
+ if(k==='Escape'||k==='KeyG')closeAtlas(false);
+ else if(k==='Enter'||k==='NumpadEnter'||k==='Space')closeAtlas(true);
+ else if(k==='KeyT')changeWorld('light',lightId+1);
+ else if(k==='KeyY'||k==='ArrowDown'||k==='ArrowUp')changeWorld('wx',wxMode+(k==='ArrowUp'?-1:1));
+ else if(k==='ArrowLeft'||k==='ArrowRight')changeWorld('region',regionId+(k==='ArrowLeft'?-1:1));
+ else if(/^(Digit|Numpad)?[1-4]$/.test(k))changeWorld('region',+k.slice(-1)-1)
+}
+function buildAtlas(){
+ for(const [id,key,names] of [['mapCards','region',regions.map(r=>r.name)],['timeChoices','light',skyNames],['wxChoices','wx',wxNames]]){
+  names.forEach((name,i)=>{
+   const b=document.createElement('button');b.type='button';
+   if(key==='region'){
+    const art=regions[i].art=document.createElement('canvas');art.width=136;art.height=53;
+    postcard(i,art);b.append(art);
+    b.style.setProperty('--mark',regions[i].tone)
+   }
+   const caption=document.createElement('span');caption.textContent=name;b.append(caption);
+   b.onclick=()=>changeWorld(key,i);$(id).append(b)
+  })
+ }
+ $('openAtlas').onclick=openAtlas;$('atlasBack').onclick=()=>closeAtlas(false);
+ $('useWorld').onclick=()=>closeAtlas(true)
+}
+
+// Sixteen-colour miniature travel posters. Edges stay on whole pixels.
+function postcard(id,c){
+ const g=c.getContext('2d');
+ const band=(x,y,w,h,ink)=>box(x,y,w,h,'#'+ink,g);
+ const palettes=[
+  ['75629b','e08889','ffb269','ffdc97','ffe993','a36072','693953','ed7633','ffab4a','352841'],
+  ['72436a','ce5960','ff8d4a','ffd081','ffdf8d','c65a3b','8b3640','ffae61','ff8a49','4b283f'],
+  ['152452','2e4981','618ab2','97c1db','99e6e8','657eaf','394d83','a9cada','eaffed','172d50'],
+  ['2f78ad','3da2c0','7cd1d6','cde8d0','fff2ae','3a8a97','17646c','14bec0','75ede0','143a57']
+ ];
+ const p=palettes[id];
+ for(let y=0;y<53;y++)band(0,y,136,1,p[min(3,floor(y/9))]);
+ for(let y=-9;y<=9;y++){let r=floor(sqrt(81-y*y));band(92-r,18+y,r*2+1,1,p[4])}
+ for(let i=0;i<10;i++)band((i*53)%128,6+i%5*4,8+i%3*7,i%2+1,id===2?'80dddf':'ffe4b6');
+ for(let x=0;x<136;x++){
+  const ridge=round(26+4*sin(.12*x)+2*sin(.51*x));
+  band(x,ridge,1,29,p[5]);
+  if(id===1){
+   const u=abs(x-38),v=abs(x-106);
+   const a=floor(min(33,12+max(0,u-9)*4,19+max(0,v-5)*5,19+max(0,abs(x-59)-3)*6));
+   band(x,a,1,44-a,x<40||x>97&&x<106?p[6]:p[5]);
+   band(x,a,1,2,p[8]);
+   if(x%8===1)band(x,a+4,1,6,p[6]);
+  }else if(id===2){
+   const a=floor(min(35,5+abs(x-42)*.96,15+abs(x-61)*.92,10+abs(x-117)*.82));
+   band(x,a,1,38-a,p[6]);if(a<24)band(x,a,1,round((24-a)*(.36+.33*sin(x*1.85))+.5),p[8]);
+  }else{
+   let b=round(31+3*sin(.093*x)+2*sin(.35*x));
+   band(x,b,1,41-b,p[6]);
+   if(id===0)band(x,b-2,1,3+sin(x)*2,p[8])
+  }
+ }
+ band(0,37,136,18,p[7]);
+ for(let y=37;y<53;y++){
+  band(84+(y*17%11),y,4+y*13%16,1,p[4]);
+  for(let i=0;i<4;i++)band((37*i+y*17)%134,y,3+y%6,1,p[8]);
+  let d=round((y-37)*(id===1?3.2:2.1)+7*sin(.5*y)+12);
+  band(0,y,d,1,p[9]);band(132-d*.59,y,d,1,p[9])
+ }
+ if(id===3){
+  for(let i=0;i<23;i++)band(21+round((i-9)**2*.024),18+i,2,1,p[9]);
+  for(let s of [-1,1])for(let i=0;i<15;i++){
+   band(23+i*s,16+round(.036*(i-6)**2),2,4,p[9]);band(23+i*s,18+round(.056*(i-1)**2),2,3,p[9])
+  }
+ }else if(id!==1)for(let i=0;i<11;i++){
+  const h=5+((i*37+9)%17),x=i<7?i*5:87+i*4;
+  for(let j=0;j<h;j++){let r=floor(j*.21);band(x-r,44-h+j,2*r+1,1,p[9])}
+ }
+}
+
 const recordKey=()=>'patrol.'+tour().key+'.best';
 function updateBrief(){
+ showWorldButton();
  let best=0;
  try{best=Number(localStorage.getItem(recordKey()))||0}catch{}
  const item=tour();
- $('record').textContent='V8.0   /   '+(best?'BEST '+best:'PATROL');
+ $('record').textContent='V9.0   /   '+(best?'BEST '+best:'PATROL');
  $('opName').textContent='OP. 0'+(sector+1)+'  /  '+item.sector;
  $('opTime').textContent=(best&&innerWidth<=550?'BEST '+best:missionClock(item.seconds)+(sector===2?' +7S':'  /  SOLO'));
  $('briefText').textContent=item.text;$('practice').hidden=sector!==3;
@@ -1421,8 +1819,8 @@ function updateBrief(){
  })
 }
 function pickTour(i){
- if(!briefing||rackOpen||hangar)return;
- sector=(i+tours.length)%tours.length;ops=tour().waves;
+ if(!briefing||rackOpen||hangar||atlasOpen)return;
+ sector=(i+tours.length)%tours.length;ops=tour().waves;setWorld(presets[sector]);
  updateBrief();paintPlan();focusFlight();beep(395+sector*115,.083)
 }
 for(let i=0;i<tours.length;i++)$('op'+i).onclick=()=>pickTour(i);
@@ -1475,11 +1873,17 @@ function paintPlan(){
 }
 function menu(open){
  if(hangar)closeHangar(false,true);
- if(briefing&&!open&&snapshot)restoreFlyby();
+ if(briefing&&!open&&snapshot){
+   const transfer=snapshot.region!==regionId;
+   restoreFlyby();
+   if(transfer){P=[0,624,0];yaw=.756;pitch=-.021;bank=-.24;speed=116;axes=basis(yaw,pitch,bank);clearance=P[1]-terrain(P)}
+   wxClock=windX=windZ=0;thunderAt=-1;weatherStep(0,true)
+  }
  if(!briefing&&open)saveFlyby();
  briefing=open;paused=false;prev=0;resetInput();$('brief').hidden=!open;
  $('pausePanel').hidden=true;document.body.classList.toggle('briefing',open);
  if(open){
+  if(!hangar)setWorld(presets[sector]);
   updateBrief()
  }
  focusFlight()
@@ -2043,7 +2447,7 @@ function flightOverlay(){
 
 let snapshot;
 function saveFlyby(){
- snapshot={P,yaw,pitch,bank,axes,speed,clearance,spin,thrust,time,mode,views,source,intro,blend,manual,rollTime,rails:rails.slice(),refill:refill.slice()};
+ snapshot={region:regionId,P,yaw,pitch,bank,axes,speed,clearance,spin,thrust,time,mode,views,source,intro,blend,manual,rollTime,rails:rails.slice(),refill:refill.slice()};
  clearSky();manual=false;mode=1;views=source=[0,1,0];blend=1;time=0;intro=1
 }
 function restoreFlyby(){
@@ -2056,8 +2460,8 @@ function flyby(dt){
  time+=dt;
  if(hangar){inspectMotion(dt);return}
  sweepAngle=wingSweep();
- P=sector===3?[128+9*sin(time*.18),166+3*cos(time*.68),-409+16*sin(time*.17)]:[60*sin(.18*time),605+34*sin(.27*time),165*sin(.115*time)];
- yaw=(sector===3?.824:.946)+.052*sin(time*.24);pitch=.062+.036*sin(.49*time);bank=(airframe.id==='f14'?.275:.32)+.105*sin(.52*time);thrust=.45+.16*sin(time*1.1);
+ P=regionId===3?[128+9*sin(time*.18),166+3*cos(time*.68),-409+16*sin(time*.17)]:[60*sin(.18*time),605+34*sin(.27*time),165*sin(.115*time)];
+ yaw=(regionId===3?.824:.946)+.052*sin(time*.24);pitch=.062+.036*sin(.49*time);bank=(airframe.id==='f14'?.275:.32)+.105*sin(.52*time);thrust=.45+.16*sin(time*1.1);
  axes=basis(yaw,pitch,bank);
  for(let i=0;i<2;i++){
   const tail=paths[i];tail.length=0;
@@ -3137,7 +3541,9 @@ function flotilla(){
  }
 }
 function simulate(dt){
- if(paused)return; if(briefing){flyby(dt);return}
+ if(paused)return;
+ if(!hangar&&!rackOpen&&!duel?.complete)weatherStep(dt);
+ if(briefing){flyby(dt);return}
  if(duel&&duel.complete&&time>=duel.reveal){resultScreen();return}
  time+=dt;updateCamera(dt);held=mouseLeft?held+dt:0;
  if(onDeck()){
@@ -3267,11 +3673,17 @@ function camera(){
  lens=H*(.86-.081*thrust)*zoom;
  if(briefing){
   let upright=asp<1.1;
-  heading=yaw-(upright?.88:airframe.id==='f14'?1.12:.98)+sin(time*.18)*.06;tilt=(upright?-.18:sector===3?-.137:-.235)+.034*cos(time*.24);lean=-.037;
+  if(atlasOpen){
+   heading=.012+.092*sin(time*.113);tilt=regionId===3?-.186:-.218;lean=-.018;
+   cam=basis(heading,tilt,lean);lens=H*(upright?.66:.9);
+   const d=upright?clamp(42/asp,61,149):clamp(103/asp,53,104);
+   eye=at(P,cam,upright?0:-d*.175*W/lens,(upright?-.238:-.03)*d*H/lens,-d);return
+  }
+  heading=yaw-(upright?.88:airframe.id==='f14'?1.12:.98)+sin(time*.18)*.06;tilt=(upright?-.18:regionId===3?-.137:-.235)+.034*cos(time*.24);lean=-.037;
   cam=basis(heading,tilt,lean);
   let d=(upright?clamp(29/asp,31,105):clamp(68/asp,30,57))*(airframe.id==='f14'?1.07:airframe.id==='fa18'?.935:1);
   lens=H*(upright?.71:.91);
-  eye=at(P,cam,upright?0:-(sector===3?.21:.172)*d*W/lens,(upright?-.146:sector===3?.112:.035)*d*H/lens,-d);return
+  eye=at(P,cam,upright?0:-(regionId===3?.21:.172)*d*W/lens,(upright?-.146:regionId===3?.112:.035)*d*H/lens,-d);return
  }
  if(specialView())return;
  if(onDeck()){deckView();return}
@@ -3745,6 +4157,7 @@ function effects(){
 }
 // A sparse pass adds skylines and pointed crowns to the heightfield forest.
 function treetops(){
+ const {n:N,cell:CELL}=maps[regionId];
  if(views[0]>.86||eye[1]>1850)return;
  const d=4,step=CELL*d,x0=floor(eye[0]/step),z0=floor(eye[2]/step);
  let dx=cos(heading),dz=-sin(heading),limit=clamp(W*.59/lens,.55,2);
@@ -3763,35 +4176,36 @@ function treetops(){
   if(size<.08)continue;
   let pt=(s,v)=>[a+s*size*dx,y+size*v,b+s*size*dz];
   if(t===4||((seed>>>13)&7)===3){
-   let color=sector===2?(lit?0x20284d:0x141a38):depth>860?0x4b3650:lit?0x352c40:0x292339;
+   let color=lightId===2?(lit?0x20284d:0x141a38):depth>860?0x4b3650:lit?0x352c40:0x292339;
    tri(pt(-8,0),pt(0,19),pt(8,0),color,1);
    tri(pt(-6,7),pt(0,25),pt(6,7),color,1);
    tri(pt(-4,13),pt(0,30),pt(4,13),color,1);
-   if(lit)tri(pt(.8,24),pt(6,7),pt(2,10),sector===2?0x314672:0x72504c,1)
+   if(lit)tri(pt(.8,24),pt(6,7),pt(2,10),lightId===2?0x314672:regionId===2?0xbcdfef:0x72504c,1)
   }else{
-   let colors=sector===2?(lit?[0,0x342b58,0x34264c,0x414471]:[0,0x262149,0x241e40,0x262b54]):lit?[0,0xdd5323,0xbb3426,0xf5a92e]:[0,0xae4032,0x8d2b38,0xc47132];
+   let colors=lightId===2?(lit?[0,0x342b58,0x34264c,0x414471]:[0,0x262149,0x241e40,0x262b54]):lit?[0,0xdd5323,0xbb3426,0xf5a92e]:[0,0xae4032,0x8d2b38,0xc47132];
    let tip=pt(-1,14),rt=pt(9,6),lo=pt(4,-3);
    poly([lo,pt(-9,0),pt(-8,8),tip,rt],colors[t],1);
-   if(lit)tri(tip,rt,pt(-6,9),(sector===2?[0,0x4e4975,0x463559,0x5777a1]:[0,0xff933a,0xf76232,0xffd555])[t],1)
+   if(lit)tri(tip,rt,pt(-6,9),(lightId===2?[0,0x4e4975,0x463559,0x5777a1]:[0,0xff933a,0xf76232,0xffd555])[t],1)
   }
  }
 }
 function draw(){
  resize();camera();cursor=0;
  if(rackOpen)renderExhibit();
- else{if(!hangar){if(sector===3)flotilla();else treetops();effects();if(duel)arenaGraphics()}craft()}
+ else{if(!hangar){if(regionId===3)flotilla();else if(regionId!==1)treetops();effects();if(duel)arenaGraphics()}craft()}
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
  function select({p,u}){
   gl.useProgram(p);gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.rt,cam[0]);gl.uniform3fv(u.up,cam[1]);gl.uniform3fv(u.fw,cam[2]);
   gl.uniform2f(u.size,W,H);gl.uniform1f(u.focal,lens);return u
  }
  let u=select(worldProg);gl.uniform3fv(u.jet,P);gl.uniform3fv(u.jf,axes[2]);
- const tip=outerTip();gl.uniform2f(u.wingTip,tip[0],tip[1]);gl.uniform1f(u.tm,time);gl.uniform1i(u.daylight,sector);
+ const tip=outerTip();gl.uniform2f(u.wingTip,tip[0],tip[1]);gl.uniform1f(u.tm,time);gl.uniform1i(u.daylight,lightId);gl.uniform1i(u.region,regionId);
+ gl.uniform4fv(u.wx,front);gl.uniform2f(u.drift,windX,windZ);gl.uniform1f(u.pulse,flashWX);
  for(let i=0;i<8;i++){let k=i*4,h=hits[i];marks[k+2]=h?h.age:-1;if(h){marks[k]=h.p[0];marks[k+1]=h.p[2];marks[k+3]=+h.sea}}
  gl.uniform4fv(u.scars,marks);
  gl.drawArrays(gl.TRIANGLES,0,3);
  if(cursor){
-  const mesh=select(meshProg);gl.uniform2f(mesh.hangarShift,0,0);
+  const mesh=select(meshProg);gl.uniform2f(mesh.hangarShift,0,0);gl.uniform1f(mesh.shade,hangar?0:front[0]);
   if(hangar)frameJet(mesh);
   gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
   gl.bufferData(gl.ARRAY_BUFFER,batch,gl.STREAM_DRAW,0,cursor);gl.drawArrays(gl.TRIANGLES,0,cursor/7);gl.bindVertexArray(null)
@@ -4074,8 +4488,9 @@ function cockpit(){
  ctx.restore()
 }
 function instrumentation(){
- if(briefing){ctx.clearRect(0,0,DW,DH);return}
  ctx.clearRect(0,0,DW,DH);
+ if(!hangar&&!rackOpen)precipitation();
+ if(briefing)return;
  if(cinema.kind||orbit.blend>.5){cineHUD();if(duel)alertOverlay();return}
  if(views[2]>.55){ctx.globalAlpha=ease((views[2]-.55)/.45);cockpit();ctx.globalAlpha=1}
  if(views[0]>.9){
@@ -4094,7 +4509,7 @@ function instrumentation(){
 
 
 // Entire audio graph is lazy: silence until the player explicitly enables sound.
-let audio,master,noiseBuffer,engineGain,rumble,tone,filter,soundOn=false;
+let weatherGain,audio,master,noiseBuffer,engineGain,rumble,tone,filter,soundOn=false;
 function audioInit(){
  audio=new AudioContext();master=audio.createGain();master.gain.value=0;master.connect(audio.destination);
  noiseBuffer=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);
@@ -4104,6 +4519,8 @@ function audioInit(){
  filter=audio.createBiquadFilter();filter.type='lowpass';filter.Q.value=.4;
  engineGain=audio.createGain();engineGain.gain.value=.17;
  air.connect(filter).connect(engineGain).connect(master);air.start();
+ const hiss=audio.createBiquadFilter();hiss.type='highpass';hiss.frequency.value=1600;
+ weatherGain=audio.createGain();weatherGain.gain.value=0;air.connect(hiss).connect(weatherGain).connect(master);
  rumble=audio.createOscillator();rumble.type='triangle';tone=audio.createOscillator();tone.type='sine';
  let low=audio.createGain(),high=audio.createGain();low.gain.value=.041;high.gain.value=.009;
  rumble.connect(low).connect(master);tone.connect(high).connect(master);rumble.start();tone.start()
@@ -4112,6 +4529,7 @@ function soundUpdate(){
  if(!soundOn)return;
  missionMusic();
  let now=audio.currentTime;
+ weatherGain.gain.setTargetAtTime((front[2]*.065+front[3]*.019)*(views[2]>.6?.4:1)*clamp((1780-P[1])/660),now,.26);
  filter.frequency.setTargetAtTime(160+speed*1.7+thrust*330,now,.13);
  engineGain.gain.setTargetAtTime(.36+.23*thrust-.12*views[2],now,.09);
  rumble.frequency.setTargetAtTime(38+speed*.152,now,.08);
@@ -4234,7 +4652,10 @@ function flightKey(e){
 }
 window.addEventListener('keydown',e=>{
  if(!active()||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(atlasOpen){atlasKey(e);return}
  if(rackOpen){rackKey(e);return}
+ if(!hangar&&briefing&&e.code==='KeyG'){e.preventDefault();if(!e.repeat)openAtlas();return}
+ if(piloting()&&e.code==='KeyY'){e.preventDefault();if(!e.repeat)cycleWeather();return}
  if(e.code==='KeyE'||e.key?.toLowerCase()==='e'){
   e.preventDefault();
   if(!e.repeat){if(briefing)openRack();else switchWeapon()}
@@ -4318,28 +4739,31 @@ function startFlight(){focusFlight();requestAnimationFrame(animate)}
 
 function boot(){
  if(!gl){fail(Error('WebGL 2 is required. Enable graphics acceleration and reload.'));return}
- let url=URL.createObjectURL(new Blob(['onmessage=e=>('+generate.toString()+')(...e.data)'],{type:'text/javascript'})),cloudData;
+ let url=URL.createObjectURL(new Blob(['onmessage=e=>{for(const a of e.data)('+generate.toString()+')(...a)}'],{type:'text/javascript'})),cloudData;
+ const progress=[0,0,0,0],pending=[1,4];let ready=0;
  for(let i=0;i<2;i++){
   let worker=new Worker(url);
   worker.onerror=fail;
   worker.onmessage=({data})=>{
    if('progress' in data){
-    $('bar').style.width=round(4+data.progress*91)+'%';
-    $('phase').textContent=data.progress>.53?'BAKING SUNLIGHT':data.progress>.32?'PLANTING FORESTS':'CHARTING LAKES';return
+    progress[data.kind?data.kind-1:0]=data.progress;
+    const done=progress[0]*.52+.16*(progress[1]+progress[2]+progress[3]);
+    $('bar').style.width=round(4+done*91)+'%';
+    $('phase').textContent=done>.72?'BAKING SUNLIGHT':done>.33?'SURVEYING RIDGES':'CHARTING SECTORS';return
    }
-   if(i)cloudData=data.rg;
-   else {ground=data.tops;chart=data.rgb;treeCover=data.paint}
-   worker.terminate();
-   if(ground&&cloudData){
+   if(data.rg)cloudData=data.rg;
+   else{const id=data.kind?data.kind-1:0;maps[id]=data;progress[id]=1}
+   if(!--pending[i])worker.terminate();
+   if(++ready===5){
     URL.revokeObjectURL(url);
     $('phase').textContent='WARMING ENGINES';$('bar').style.width='100%';
     try{
-     initGL(cloudData);cloudData=null;magazine();
+     initGL(cloudData);cloudData=null;magazine();setWorld(presets[sector]);
      paintPlan();showBrief();flyby(0);draw();document.body.classList.remove('loading');startFlight()
     }catch(e){fail(e)}
    }
   };
-  worker.postMessage([i,i?512:N,CELL,SUN])
+  worker.postMessage(i?[[1,512,CELL,SUN],...[2,3,4].map(k=>[k,N/2,CELL*2,SUN])]:[[0,N,CELL,SUN]])
  }
 }
 // Aircraft select. The swatches are orthographic renders of the actual meshes.
@@ -4500,7 +4924,7 @@ function frameJet(u){
  gl.uniform2f(u.hangarShift,range.x*2/range.w-1-(l+r)*f/W,1-range.y*2/range.h-(t+b)*f/H)
 }
 function openHangar(){
- if(!active()||hangar||duel)return;
+ if(!active()||hangar||duel||atlasOpen)return;
  returnToSky=!briefing;
  if(returnToSky)menu(true);
  resetInput();hangar=true;$('brief').hidden=true;$('hangar').hidden=false;
@@ -4699,7 +5123,7 @@ function previewRound(n,play=true){
  focusFlight()
 }
 function openRack(){
- if(!active()||!briefing||rackOpen)return;
+ if(!active()||!briefing||rackOpen||atlasOpen)return;
  resetInput();rackOpen=true;
  $('brief').hidden=$('hangar').hidden=true;
  const {bins,active:primary}=fit();
@@ -4752,6 +5176,7 @@ function initializeRack(){
 }
 initializeHangar();
 initializeRack();
+buildAtlas();
 
 boot();
 </script>
