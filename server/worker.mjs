@@ -41,7 +41,7 @@ class Match {
  prune(now){
   for(const p of this.seats.values()){
    if(p.ws&&now-p.seen>16000){const ws=p.ws;p.ws=null;p.seen=now;try{ws.close(4000,'Timeout')}catch{}this.roster()}
-   if(!p.ws&&now-p.seen>11000)this.drop(p,now)
+   if(!p.ws&&now-p.seen>30000)this.drop(p,now)
   }
  }
  disconnect(ws,now=Date.now()){

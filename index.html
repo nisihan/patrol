@@ -5278,7 +5278,7 @@ buildAtlas();
 const link={socket:null,online:false,room:null,code:'',cap:2,token:'',retry:0,active:false,id:0,run:0,life:0,delay:0,latency:0,until:0,trail:new Map()};
 const netAlphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const netCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>netAlphabet[x%32]).join('');
-const netURL=''; // Blank on the Worker itself and in local development.
+const netURL=['https://nisihan.github.io','https://patrol-autumn-flight.funalbum16.chatgpt.site'].includes(location.origin)?'wss://patrol-airlink.patrol-airlink.workers.dev':'';
 function netSend(t,data={}){
  const ws=link.socket;
  if(ws?.readyState===1&&ws.bufferedAmount<65536)ws.send(JSON.stringify({t,life:link.life,run:link.run,...data}))
@@ -5332,7 +5332,7 @@ function netConnect(){
  let ws;
  try{ws=new WebSocket(base+'/ws/'+link.code)}catch{netLeave('Room service unavailable.');return}
  link.socket=ws;link.last=performance.now();
- link.watch=setTimeout(()=>{if(link.socket===ws&&!link.online)ws.close()},6500);
+ link.watch=setTimeout(()=>{if(link.socket===ws&&!link.online)ws.close()},25000);
  ws.onopen=()=>{if(ws===link.socket)netSend('hello',link.token?{resume:link.token}:link.hello)};
  ws.onmessage=e=>{
   if(ws!==link.socket)return;
@@ -5491,7 +5491,7 @@ function netInit(){
  $('netReady').onclick=()=>netSend(link.room.host===link.id?'start':'ready');
  setInterval(()=>{
   if(!link.online)return;
-  if(performance.now()-link.last>8100)link.socket?.close();
+  if(performance.now()-link.last>12000)link.socket?.close();
   else netSend('ping',{at:performance.now()})
  },2000);
  window.addEventListener('pagehide',()=>{if(link.socket)netLeave()});

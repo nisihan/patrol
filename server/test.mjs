@@ -9,13 +9,17 @@ function connect(data){
  const ws=new WebSocket(url.replace(/^http/,'ws')+'/ws/'+room,{origin:url});
  const info={ws,send:m=>ws.send(JSON.stringify(m)),events:[]};
  peers.push(info);
+ const keepAlive=setInterval(()=>{
+  if(ws.readyState===1)info.send({t:'ping',at:Date.now()});
+  else if(ws.readyState>=2)clearInterval(keepAlive)
+ },2000);
  ws.onopen=()=>info.send({t:'hello',jet:0,paint:0,bins:[],...data});
  ws.onmessage=e=>{const m=JSON.parse(e.data);info[m.t]=m;info.events.push(m.t)};
  ws.onerror=()=>console.log('WebSocket unavailable');
  return info
 }
 let room;
-async function until(pred,desc,limit=6400){
+async function until(pred,desc,limit=26000){
  for(let i=0;i<limit/40;i++){if(pred()){ok(true,desc);return}await wait(40)}
  throw Error(desc+' '+peers.map(x=>[x.error?.reason,x.events.slice(-2)]))
 }
