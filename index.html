@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Patrol 8.0 • Sea Wing</title>
+<title>Patrol 8.0 • Squadron Hangar</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#211d38;--ivory:#fff2cb;--coral:#ff835c;--unit:clamp(1px,.16vw,3px)}
@@ -287,7 +287,7 @@ body:not(.loading) #status{display:none}
 #inspectBar #look kbd{margin:0}
 #dragHint{display:flex;align-items:center;padding:0 1.2em;gap:.89em;border-right:2px solid #63607a;color:#fff0d2}
 #dragHint:before{content:"";border:2px solid #ffbf82;width:.77em;height:1.07em;box-shadow:inset 0 .33em #ffbf82}
-#lineup{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:minmax(0,1fr);gap:var(--gutter);position:absolute;left:var(--g);right:var(--g);bottom:var(--foot);height:var(--dock)}
+#lineup{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:minmax(0,1fr);gap:var(--gutter);position:absolute;left:var(--g);right:var(--g);bottom:var(--foot);height:var(--dock)}
 .slot{position:relative;min-width:0;min-height:0;overflow:hidden;color:#e2ebf4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:#141c32f5;border:2px solid #64627a;box-shadow:0 .38em 0 #1e1936bf;transition:transform .14s}
 .slot:before{content:"";position:absolute;inset:0 0 23%;pointer-events:none;background-image:linear-gradient(90deg,#a6def213 1px,transparent 1px),linear-gradient(#a6def213 1px,transparent 1px);background-size:1.31em 1.31em}
 .slot canvas{position:relative;display:block;width:100%;height:74%;min-height:0;object-fit:contain;image-rendering:pixelated;margin:auto;filter:drop-shadow(0 .24em #101729)}
@@ -426,9 +426,6 @@ body:not(.loading) #status{display:none}
 #equipRound:hover{background:#ffedb5}
 #demo{position:absolute;left:calc(var(--x) + var(--card) + 1vw);top:6.3vh;bottom:calc(var(--end) + var(--dock) + 3.45vh);right:2.3vw;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #exhibit{width:100%;flex:auto;min-height:0;object-fit:contain}
-#loadTip{display:flex;align-items:center;gap:1.25em;padding:.92em 1.25em 1em;font-size:.88em;font-weight:600;white-space:nowrap;letter-spacing:.055em}
-#loadTip span{color:var(--swatch);border-right:1px solid #9b879f;padding-right:1.2em}
-#loadTip kbd{margin:0 .25em 0 0;color:#98f5df;font-size:1em}
 #locker{position:absolute;bottom:var(--end);left:var(--x);right:var(--x);height:var(--dock);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:1vw}
 .round{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-height:0;min-width:0;overflow:hidden;border:2px solid #63657d;background:#131e36f7;color:#e9eef5;box-shadow:0 .38em 0 #191932c4;transition:transform .14s}
 .round:before{content:"";position:absolute;inset:0 0 25%;background-image:linear-gradient(90deg,#9bb8dc14 1px,transparent 1px),linear-gradient(#9bb8dc14 1px,transparent 1px);background-size:1.33em 1.33em}
@@ -445,7 +442,6 @@ body:not(.loading) #status{display:none}
  #spec h2{margin:.55em 0}
  #stats{margin:.45em 0 1em;padding-top:.74em}
  #callSign{height:2.99em}
- #loadTip{gap:.72em;padding:.85em}
 }
 @media(min-aspect-ratio:11/10) and (max-height:510px){
  #rack{--end:3.9vh;--dock:21.5vh;--y:3.3vh;--card:min(44vw,84vh);font-size:clamp(10px,2.66vh,13px)}
@@ -456,12 +452,11 @@ body:not(.loading) #status{display:none}
  #ammoNote{min-height:0;line-height:1.31}
  #equipRound{height:2.64em}
  #stats{margin:.67em 0 .76em;padding-top:.6em}
- #loadTip{font-size:.95em}
  .round span{font-size:.96em}
  .round small{font-size:.75em}
 }
 @media(pointer:coarse),(max-width:760px){
- #loadTip,.round small{display:none}
+ .round small{display:none}
  #demo{right:var(--x);bottom:calc(var(--end) + var(--dock) + 1.3vh)}
 }
 @media(max-aspect-ratio:11/10){
@@ -479,7 +474,6 @@ body:not(.loading) #status{display:none}
  .round.equipped:after{height:.65em;width:.74em;top:.25em;right:.29em}
  .round span{font-size:.92em;letter-spacing:.055em}
  #demo{left:1vw;right:1vw;top:calc(var(--y) + 3.4em);bottom:calc(var(--end) + var(--infoH) + var(--dock) + 2.14em)}
- #loadTip{display:none}
 }
 @media(max-width:355px){#rackHead{gap:.69em}#stats div{font-size:.72em}#backRack{padding:.72em .87em}}
 @media(max-height:540px) and (max-aspect-ratio:11/10){#rack{--infoH:14em;--dock:13vh}#spec{padding:.6em .95em}#spec h2{display:none}#stats{margin:.28em 0 .5em;padding-top:.3em}}
@@ -541,6 +535,57 @@ body.deckPhase :is(#flightTools,#touch,#switchNote),body.deckPhase #screen:has(#
 #guideBar b{font-weight:500;padding:.25em}
 @media(max-width:460px){#tourList i:not(:empty){display:none}#guideBar b{display:none}#guideBar button{padding:1em .77em}#tourList button{font-size:.83em}}
 @media(max-height:450px){#guideBar{bottom:2vh}#guideBar button{padding:.53em .83em}}
+/* Squadron workshop */
+#inspectBar{padding:.24em .42em;gap:.55em;background:#111a31f5}
+#dragHint{padding:0 .48em;gap:.55em;letter-spacing:.05em;border:0}
+#dragHint:before{display:none}
+#finishName{min-width:7.5ch;text-align:center}
+#paints{display:flex;align-items:center;gap:.17em}
+#paints button{height:3.12em;width:3.05em;display:grid;place-items:center;padding:0}
+#paints i{display:block;width:82%;height:70%;background:linear-gradient(120deg,var(--low) 31%,var(--base) 31% 60%,var(--stripe) 60% 78%,var(--base) 78%);border:1px solid #ffffff45;box-shadow:0 2px #010919}
+#paints button[aria-pressed=true] i{outline:2px solid #fff4b4;outline-offset:2px;transform:translateY(-2px)}
+#paints button:hover i{border-color:white}
+#look{border-left:1px solid #647387;height:2.4em;padding:0 .78em}
+#openRack b,#hangRack b{white-space:nowrap}
+#openRack b{font-size:.95em}
+#groups{display:flex;gap:.36em;width:min(88%,38em);padding:.42em;background:#131b33fa;flex:none}
+#groups button{flex:1;font-size:.92em;white-space:nowrap;padding:.61em .4em;background:#273149;color:#bdc8dd;font-weight:600;letter-spacing:.074em;box-shadow:inset 0 -3px #131d36}
+#groups b{display:block;color:var(--bin);font-size:1.2em;margin-top:.15em}
+#groups button:hover{background:#394560}
+#groups button[aria-pressed=true]{background:var(--bin);color:#141e33}
+#groups button[aria-pressed=true] b{color:inherit}
+#groupHelp{white-space:nowrap;font-size:.86em;padding:.58em .95em;color:#ffedc7}
+#exhibit{flex:1;height:0}
+#airName{letter-spacing:.063em;font-size:1.16em}
+@media(max-aspect-ratio:11/10){
+ #lineup{gap:1vw}
+ .slot .type,#hangar .slot .type{font-size:min(2.63vw,.96em);letter-spacing:-.035em}
+ .slot{padding:0;border-width:1px}
+ #inspectBar{font-size:clamp(9px,2.55vw,16px);gap:.34em}
+ #paints button{width:3em;height:3.32em}
+ #dragHint{padding:0 .24em}
+ #look{padding:0 .53em}
+ #groups{width:94%}
+ #groupHelp{font-size:min(2.75vw,.88em)}
+ #rackHead h1{font:700 1.15em/1.2 Consolas,monospace}
+ #hangTitle h1{font-size:1.03em}
+}
+@media(min-aspect-ratio:11/10) and (max-width:920px){
+ #inspectBar{font-size:min(1.38vw,2.45vh)}
+ #paints button{width:2.79em}
+ #groupHelp{font-size:min(1.28vw,2.18vh)}
+ #groups{width:97%}
+}
+@media(max-height:475px) and (min-aspect-ratio:11/10){
+ #groups button{padding:.36em}
+ #demo{top:10vh}
+}
+@media(max-width:380px){
+ #openRack{gap:.44em}
+ #openRack b{font-size:.88em}
+ #openRack span{font-size:.8em}
+ #inspectBar{font-size:2.52vw}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Press+Start+2P&amp;display=swap" media="print" onload="this.media='all'">
 </head>
@@ -576,7 +621,7 @@ body.deckPhase :is(#flightTools,#touch,#switchNote),body.deckPhase #screen:has(#
 <span><canvas data-icon="2" width="11" height="15"></canvas><kbd>F</kbd> Fire / Hold cam</span>
 <button type="button" id="viewKey" aria-keyshortcuts="V" title="Change view. Drag middle mouse to look around."><kbd>V</kbd> <span id="viewName">View</span></button>
 <button id="freeRound" type="button" class="swapRound" aria-keyshortcuts="E"><kbd>E</kbd><b data-weapon></b></button>
-<span id="mag"><canvas id="stores" width="33" height="15"></canvas><span><span id="count">4</span><b>/4</b></span></span>
+<span id="mag"><canvas id="stores" width="33" height="15"></canvas><span><span id="count">4</span><b id="capacity">/4</b></span></span>
 </div>
 <button type="button" id="focusGame" class="plate" hidden>Click to enable keyboard</button>
 <button id="mobileRound" type="button" class="plate swapRound" aria-label="Cycle missile"><span>SWAP</span><b data-weapon></b><i id="touchCount">4</i></button>
@@ -608,11 +653,11 @@ body.deckPhase :is(#flightTools,#touch,#switchNote),body.deckPhase #screen:has(#
 <section id="hangar" aria-label="Aircraft select" hidden>
  <header id="hangTitle">
   <button id="cancelJet" type="button" class="plate" aria-label="Back without changing aircraft">BACK <kbd>ESC</kbd></button>
-  <h1>AIRCRAFT SELECT</h1>
+  <h1>HANGAR</h1>
  </header>
  <button id="hangRack" type="button" aria-keyshortcuts="E" title="Choose missiles (E)"><canvas width="180" height="48" aria-hidden="true"></canvas><b data-weapon></b><span>MISSILES <kbd>E</kbd></span></button>
  <div id="showroom" aria-label="Aircraft preview. Drag to rotate.">
-  <div id="inspectBar" class="plate"><span id="dragHint">DRAG TO ROTATE</span><button id="look" type="button" title="Change inspection angle"><kbd>V</kbd><span id="viewPose">TOP VIEW</span></button></div>
+  <div id="inspectBar" class="plate"><span id="dragHint"><kbd>L</kbd><b id="finishName" aria-live="polite">STOCK</b></span><div id="paints" role="group" aria-label="Aircraft paint"></div><button id="look" type="button" title="Change inspection angle"><kbd>V</kbd><span id="viewPose">TOP VIEW</span></button></div>
  </div>
  <div id="airInfo" class="order">
   <div id="airReadout" aria-live="polite" aria-atomic="true">
@@ -632,11 +677,16 @@ body.deckPhase :is(#flightTools,#touch,#switchNote),body.deckPhase #screen:has(#
 <section id="rack" aria-label="Missile select" hidden>
  <header id="rackHead">
   <button type="button" class="plate" id="backRack" aria-label="Back without changing missile">BACK <kbd>ESC</kbd></button>
-  <h1>MISSILE SELECT</h1>
+  <h1 id="armTitle">LOADOUT</h1>
  </header>
  <div id="demo">
   <canvas id="exhibit" width="344" height="178" aria-hidden="true"></canvas>
-  <div class="plate" id="loadTip"><span>IN FLIGHT</span><b><kbd>E</kbd> CYCLE</b><b><kbd>1–4</kbd> SELECT</b><b><kbd>F</kbd> FIRE</b></div>
+  <div id="groups" class="plate" role="group" aria-label="Choose missile stations">
+    <button type="button" title="All stations • switch freely during flight">ALL ×4<b>FLEX</b></button>
+    <button type="button" title="Pair A • assign two stations">PAIR A ×2<b></b></button>
+    <button type="button" title="Pair B • assign two stations">PAIR B ×2<b></b></button>
+   </div>
+   <div id="groupHelp" class="plate"></div>
  </div>
  <section id="spec" class="order" aria-live="polite" aria-atomic="true">
   <div id="ordClass"><b id="missileRole"></b><span id="rackNumber"></span></div>
@@ -1171,7 +1221,7 @@ const rails=[0,0,0,0],slots=[-8.1,8.1,-5.6,5.6],shots=[],smoke=[],hits=[],paths=
 let lastTrail=-1,followShot=0,fireLight=0;
 const tracers=[];
 let spaceHeld=false,touchGun=false,nextPulse=0,flashUntil=0;
-// Game presets. All four kinds draw from the same four refillable slots.
+// Game presets. Four refillable slots are shared or assigned to pairs.
 const rounds=[
  {name:'DART',role:'STANDARD',color:'#ffb263',trim:'#f2603b',shade:'#a32f40',burn:0xff6925,trail:0xffe0be,
   note:'A reliable single shot. Steady tracking and a balanced reload.',
@@ -1189,7 +1239,7 @@ const rounds=[
 let weapon=rounds[0],rackOpen=false,inspected=0;
 try{weapon=rounds.find(w=>w.name===localStorage.getItem('patrol.missile'))||weapon}catch{}
 const refill=rails.map(()=>weapon.rearm);
-const remaining=()=>rails.reduce((n,x)=>n+Number(x<=0),0);
+const remaining=()=>rails.reduce((n,x,k)=>n+Number(x<=0&&railWeapon(k)===weapon),0);
 function restoreRails(state){
  for(let i=0;i<rails.length;i++){rails[i]=state.rails[i];refill[i]=state.refill[i]}
  magazine()
@@ -1197,8 +1247,9 @@ function restoreRails(state){
 function chooseWeapon(i,announce=true){
  const w=rounds[i];
  if(!w||w===weapon)return;
+ if(fit().bins&&!fit().bins.includes(i)){toastWeapon('LOADED  /  '+fit().bins.map(k=>rounds[k].name).join(' + '));return}
  weapon=w;
- try{localStorage.setItem('patrol.missile',w.name)}catch{}
+ fit().active=i;if(!draft)saveFit();
  if(sortie){
   sortie.lock=0;
   for(const r of duel.rivals)r.auxLock=0;
@@ -1207,7 +1258,11 @@ function chooseWeapon(i,announce=true){
  refreshWeapon();magazine();
  if(announce){toastWeapon(w.name+'  /  '+w.role);beep(495+98*i,.086)}
 }
-function switchWeapon(){if(piloting())chooseWeapon((rounds.indexOf(weapon)+1)%rounds.length)}
+function switchWeapon(){
+ if(!piloting())return;
+ const {bins,active}=fit();
+ chooseWeapon(bins?bins[Number(bins[0]===active)]:(active+1)%rounds.length)
+}
 function toastWeapon(message){
  const b=$('switchNote');b.textContent=message;b.hidden=false;
  clearTimeout(toastWeapon.timer);toastWeapon.timer=setTimeout(()=>b.hidden=true,1150)
@@ -1220,7 +1275,9 @@ function refreshWeapon(){
   btn.title='Switch missile (E or 1–4) • '+weapon.role
  }
  for(const id of ['openRack','hangRack']){
-  const node=$(id);node.setAttribute('aria-label','Missiles. Selected: '+weapon.name+' / '+weapon.role);
+  const node=$(id),label=fit().bins?.map(k=>rounds[k].name).join(' + ')||weapon.name;
+  node.querySelector('b').textContent=label;
+  node.setAttribute('aria-label','Missiles. Selected: '+label);
   paintRocket(node.querySelector('canvas'),weapon)
  }
 }
@@ -1238,12 +1295,49 @@ const fleet=[
  {id:'f22',code:'F-22',name:'RAPTOR',role:'STEALTH FIGHTER',note:'Fast rolls, flat exhausts and concealed missile bays.',tone:'#7defd8',
   maxSpeed:310,response:1.25,turn:1.085,roll:.74,span:12.35,tip:-5.95,engine:2.08,tail:10.85,nozzle:1.39,gun:3.23,ports:[-3.35,3.35,-1.48,1.48],offset:.4},
  {id:'f27',code:'F-27',name:'KESTREL',role:'PATROL ORIGINAL',note:'Balanced speed and handling. The original Patrol jet.',tone:'#ff926b',
-  maxSpeed:293,response:1.14,turn:1,roll:1.03,span:11.3,tip:-5.3,engine:1.96,tail:11.11,nozzle:1.32,gun:4.5,ports:slots,offset:0}
+  maxSpeed:293,response:1.14,turn:1,roll:1.03,span:11.3,tip:-5.3,engine:1.96,tail:11.11,nozzle:1.32,gun:4.5,ports:slots,offset:0},
+ {id:'su33',code:'SU-33',name:'FLANKER',role:'NAVAL FIGHTER',note:'Broad wings and canards. Tight turns with a measured roll.',tone:'#7be8ff',
+  maxSpeed:303,response:1.18,turn:1.145,roll:1.12,span:13.68,tip:-6.11,engine:2.7,tail:11.13,nozzle:1.39,gun:3.81,ports:[-10.4,10.4,-6.36,6.36],offset:-.91},
+ {id:'xf31',code:'XF-31',name:'SHRIKE',role:'PATROL PROTOTYPE',note:'Forward-swept wings. Quick rolls and a high boost speed.',tone:'#fe6b91',
+  maxSpeed:331,response:1.29,turn:1.035,roll:.78,span:12.25,tip:1.58,engine:1.88,tail:11.57,nozzle:1.34,gun:3.45,ports:[-9.7,9.7,-5.38,5.38],offset:1.75}
 ];
 let equipped=0;
 try{equipped=max(0,fleet.findIndex(p=>p.id===localStorage.getItem('patrol.airframe')))}catch{}
 let airframe=fleet[equipped],hangar=false,preview=equipped,returnToSky=false;
-let sweepAngle=0;
+// Finishes are material sets, applied only while building the mesh.
+const finishes=[
+ {name:'STOCK'},
+ {name:'GLACIER',tones:[0x4b6889,0x9cbbd1,0xeffaff,0xffffff,0x6393b8,0x1482ef,0x5efffc]},
+ {name:'CINDER',tones:[0x641f3c,0xbf2e43,0xff5544,0xffbd69,0x891d39,0xffce54,0xfff7d4]},
+ {name:'TIDAL',tones:[0x143753,0x146385,0x25b4b0,0x9dfadb,0x1e485f,0xffda75,0xffffe4]},
+ {name:'PHANTOM',tones:[0x18182d,0x31294a,0x554873,0x9485ba,0x202039,0xf764af,0x79fdf1]},
+ {name:'SUNDOG',tones:[0x874333,0xd67b35,0xffc642,0xffec9e,0x92442a,0x24263b,0xfffaec]}
+];
+function readFit(j){
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem('patrol.fit.'+j.id))}catch{}
+ const valid=i=>Number.isInteger(i)&&i>=0&&i<rounds.length;
+ const bins=saved?.bins;
+ const split=Array.isArray(bins)&&bins.length===2&&bins.every(valid)&&bins[0]!==bins[1];
+ let active=valid(saved?.active)?saved.active:rounds.indexOf(weapon);
+ if(split&&!bins.includes(active))active=bins[0];
+ return {paint:Number.isInteger(saved?.paint)&&finishes[saved.paint]?saved.paint:0,bins:split?bins:null,active}
+}
+for(const j of fleet)j.fit=readFit(j);
+let draft=null,editGroup=0,plan=[0,0],sweepAngle=0;
+function fit(){return draft||airframe.fit}
+function railWeapon(k){const bins=fit().bins;return bins?rounds[bins[k>>1]]:weapon}
+function saveFit(){
+ try{
+  localStorage.setItem('patrol.fit.'+airframe.id,JSON.stringify(airframe.fit));
+  localStorage.setItem('patrol.missile',weapon.name)
+ }catch{}
+}
+function syncFit(){
+ weapon=rounds[fit().active];
+ refreshWeapon();magazine()
+}
+weapon=rounds[airframe.fit.active];
 function outerTip(){
  let x=airframe.span,z=airframe.tip;
  if(airframe.id==='f14'){
@@ -1898,12 +1992,12 @@ function flightOverlay(){
   label(aim?r.name:'CLEAR',mid,t+5,aim?hudGold:hudSea);
   box(l+6,t+14,w-12,2,'#60445a');
   if(aim)box(l+6,t+14,(w-12)*r.hp/r.maxHP,2,hudHot);
-  const count=rails.filter(v=>v<=0).length;
+  const count=remaining();
   label(weapon.name+' '+count,l+18,t+22,count?weapon.color:hudHot);
   for(let i=0;i<4;i++){
    const X=l+w-26+i*6;
    box(X,t+20,3,8,'#575064');
-   let rise=round(8*clamp(1-rails[i]/refill[i]));box(X,t+28-rise,3,rise,rails[i]>0?'#d1835a':hudGold)
+   let rise=round(8*clamp(1-rails[i]/refill[i]));box(X,t+28-rise,3,rise,rails[i]>0?'#d1835a':fit().bins?railWeapon(i).color:hudGold)
   }
   label('FLR '+(m.f?String(m.f)+' SEC':'READY'),mid,t+33,m.f?'#ffc285':hudSea);
   if(!phone)label(pursuit()?'PURSUIT':'MANUAL',mid,t+44,pursuit()?hudSea:'#b1c7d3')
@@ -2525,7 +2619,7 @@ function fire(){
  const level=!duel&&abs(pitch)<.115;
  const angle=level?-Math.atan2(P[1]+12,max(1280,P[1]*2.24)*w.reach):pitch;
  for(let k=0;k<n;k++){
-  const i=rails.findIndex(a=>a<=0);
+  const i=rails.findIndex((a,k)=>a<=0&&railWeapon(k)===w);
   if(i<0)break;
   rails[i]=refill[i]=w.rearm;
   const spread=(k-(n-1)*.5)*.135;
@@ -3213,8 +3307,9 @@ function disc(p,ax,ay,r,s,c,a=1,n=9,angle=0){
   if(i)tri(p,prev,d,c,a);prev=d
  }
 }
-function model(jetMesh){
- const pearl=0xffe5c0,white=0xe1d8ca,pale=0xb2b1b5,gray=0x868999,slate=0x505672,deep=0x373952,ink=0x22223d,red=0xe44235,verm=0xff6039;
+function model(jetMesh,paint){
+ const [slate,pale,white,pearl,gray,red,verm]=paint||[0x505672,0xb2b1b5,0xe1d8ca,0xffe5c0,0x868999,0xe44235,0xff6039];
+ const deep=0x373952,ink=0x22223d;
  const body=[slate,pale,white],dark=[ink,deep,slate],camouflage=[deep,gray,pale],glass=[0x633049,0xe37c32,0xffcb55];
  function add(points,colors,rail=-1){jetMesh.push({points,colors,rail})}
  // Elliptical fuselage stations: longitudinal position, radius, height and centre.
@@ -3290,13 +3385,17 @@ function model(jetMesh){
 // Each airframe has its own stations, wing planform, stabilisers and paint.
 // All surfaces use the same shaded, outlined batch as the rest of Patrol.
 function buildJet(jet){
+ const naval=jet.id==='su33',swift=jet.id==='xf31';
  const fox=jet.id==='f14',eagle=jet.id==='f15',bee=jet.id==='fa18',raptor=jet.id==='f22';
- const ink=0x191d34,black=0x24263b,ivory=0xffefc8,red=0xea4438,gold=0xffbd44;
- const [low,side,lit,edge,panel,accent,cap]=
+ const paint=finishes[jet.paint].tones;
+ const ink=0x191d34,black=0x24263b,ivory=paint?.[6]??0xffefc8,red=paint?.[5]??0xea4438,gold=paint?.[5]??0xffbd44;
+ const [low,side,lit,edge,panel,accent,cap]=paint||(
+   naval?[0x254771,0x5895bb,0xa1dded,0xedfaf5,0x356693,0xec3949,0xffebaf]:
+   swift?[0x242037,0x453c67,0x776e9a,0xacabe4,0x332d51,0xff4565,0xffda9d]:
    fox?[0x66657d,0xb4afb1,0xf7e6cf,0xfff2c9,0x828598,0xdd3434,0xffce53]:
    eagle?[0x383b5f,0x5f7798,0x99b6cd,0xd1e4e8,0x465977,0x2963ab,0x76d4f6]:
    bee?[0x192448,0x233f79,0x39549b,0x83b1df,0x172e62,0xffc739,0xffed99]:
-   [0x31354a,0x515c71,0x768a9d,0xa2b3be,0x435168,0x66e8cf,0xd4f5df];
+   [0x31354a,0x515c71,0x768a9d,0xa2b3be,0x435168,0x66e8cf,0xd4f5df]);
  const skin=[low,side,lit],shade=[black,panel,side],dark=[0x111428,black,0x42405a],glass=[0x82414d,0xe58030,0xffce54];
  const add=(points,colors,rail=-1)=>jet.mesh.push({points,colors,rail});
  function shell(x,stations,n=10,rail=-1){
@@ -3310,15 +3409,15 @@ function buildJet(jet){
    prev=ring
   }
  }
- const nose=fox?19.9:eagle?19.65:bee?17.9:18.6;
+ const nose=naval?20.56:swift?19.4:fox?19.9:eagle?19.65:bee?17.9:18.6;
  if(raptor){
   // Wide, faceted chines merge into a shallow diamond.
   shell(0,[[nose,.02,.04,-.18],[12.7,1.61,.86,-.06,shade],[11.9,1.91,.99,0,lit],[8.6,2.75,1.42,0,skin],[4.8,4.02,1.45,0,skin],[-1.8,4.86,1.33,0,shade],[-6.7,4.14,1.11,.02,skin],[-9.9,1.5,.52,0,shade],[-11.6,.09,.09,0,dark]],8)
  }else{
-  shell(0,[[nose,.025,.025,0],[12.45,1.12,.94,.01,fox?dark:bee?ivory:shade],[11.74,1.24,1.11,.04,fox?ivory:bee?gold:panel],[8.2,1.56,1.34,.04,skin],[4.2,1.84,1.49,.13,skin],[1.55,2.14,1.45,.05,skin],[-2.54,fox?2.77:2.26,1.08,0,skin],[-6.6,2.26,.81,0,shade],[-9.8,fox?1.62:.78,.5,0,skin],[-11.82,.14,.09,0,shade]])
+  shell(0,[[nose,.025,.025,0],[12.45,1.12,.94,.01,naval?edge:fox||swift?dark:bee?ivory:shade],[11.74,1.24,1.11,.04,swift?accent:fox?ivory:bee?gold:panel],[8.2,1.56,1.34,.04,skin],[4.2,1.84,1.49,.13,skin],[1.55,2.14,1.45,.05,skin],[-2.54,fox?2.77:2.26,1.08,0,skin],[-6.6,2.26,.81,0,shade],[-9.8,fox?1.62:.78,.5,0,skin],[-11.82,.14,.09,0,shade]])
  }
  // Cockpit framing, amber glass and a narrow specular facet.
- const rear=fox?1.32:3.86,front=fox?11.2:10.87;
+ const rear=fox?1.32:naval?2.56:3.86,front=fox?11.2:10.87;
  shell(0,[[front,.09,.13,1.06],[9.1,1.04,.98,1.25,dark],[7.35,1.27,1.4,1.4,dark],[rear,1.01,.87,1.38,dark],[rear-2.58,.74,.51,1.43,shade],[-4.8,.21,.22,1.03,skin]],10);
  const cockpit=[[front-.15,.09,.15,1.14],[9.1,.94,1.05,1.31,glass],[7.66,1.17,1.31,1.52,glass],[7.32,1.19,1.35,1.54,ink]];
  if(fox)cockpit.push([5.48,1.18,1.31,1.54,glass],[5.06,1.16,1.32,1.57,ink],[3.2,1.11,1.17,1.53,glass]);
@@ -3348,7 +3447,34 @@ function buildJet(jet){
   }
   function strip(p,u,v,c,n=2,a=0,b=1){p([[u,a],[v,a],[v,b],[u,b]],c,n)}
   // Wing gloves and leading-edge extensions sit above the moving wing roots.
-  if(fox){
+  if(naval||swift){
+   const p=naval?foil(2.68,jet.span,6.35,-3.6,-6.47,jet.tip,.09):foil(2.32,jet.span,1.55,5.22,-7.9,jet.tip,.25);
+   p([[0,.03],[1,.02],[1,.16],[.42,.08],[.1,.1]],edge);
+   if(naval){
+    p([[.08,.24],[.56,.12],[.77,.42],[.51,.57],[.31,.44],[.19,.61]],side,2);
+    p([[.28,.29],[.51,.16],[.67,.41],[.39,.46]],panel,3);
+    p([[.34,.61],[.78,.44],[.91,.64],[.57,.82]],panel,3);
+    p([[.1,.84],[1,.76],[1,1],[.27,1]],side,3);
+    strip(p,.64,.663,low,4);
+    p([[.44,.58],[.55,.51],[.49,.67],[.53,.79],[.44,.72],[.35,.78]],accent,5);
+    slab([[1.32,9.88],[3.38,7.3],[5.3,3.24],[4.28,-7],[1.18,-5.76]],.53,.75,skin);
+    patch([[1.98,8.24],[3.11,7.13],[4.43,3.25],[2.26,.8]],.59,panel);
+    slab([[13.48,-2.93],[13.87,-2.93],[13.87,-6.95],[13.48,-6.95]],.16,.38,low);
+    patch([[0,-5.8],[1.2,-6.3],[.46,-13.27],[0,-14.04]],.6,side)
+   }else{
+    p([[.11,.32],[.77,.15],[.48,.52],[.18,.76]],panel,2);
+    p([[.03,.91],[.96,.64],[1,1],[0,1]],side,3);
+    p([[.17,.88],[.82,.17],[.52,.56]],accent,4);
+    p([[.4,.88],[.52,.56],[.88,.53]],accent,4);
+    p([[.21,.9],[.53,.57],[.46,.75]],cap,5);
+    slab([[1.04,11.83],[3.45,6.12],[4.58,-2.57],[3.8,-7.43],[1.6,-6.32]],.58,.91,skin);
+    patch([[1.76,9.75],[3.13,5.76],[3.62,.44],[2.32,2.1]],.63,panel);
+    patch([[.18,3.2],[1.55,-3.55],[0,-1.1]],1.55,accent)
+   }
+   strip(p,.85,.89,cap,5);strip(p,.92,1,accent,5);
+   const fore=naval?foil(1.85,6.33,8.17,5.12,4.56,4.92,.76):foil(1.41,6.76,9.83,6.88,6.87,6.28,.78);
+   strip(fore,.69,1,accent);strip(fore,.55,.61,edge,2)
+  }else if(fox){
    const p=foil(3.85,jet.span,3.84,-.96,-3.85,jet.tip,.14,true);
    p([[0,0],[1,0],[1,.092],[0,.048]],ivory);
    p([[0,.67],[1,.68],[1,.99],[0,1]],side);
@@ -3414,16 +3540,16 @@ function buildJet(jet){
    face([[.71,1.16,-8.25],[3.35,1.17,-8.25],[3.8,.72,back],[.54,.72,back]],shade);
    patch([[1.32,1.34],[2.2,2.5],[2.55,-2.72],[1.78,-4.4]],1.524,side)
   }else{
-   const intake=fox?5.65:eagle?7.43:4.51;
+   const intake=naval?4.66:swift?5.36:fox?5.65:eagle?7.43:4.51;
    shell(sign*en,[[intake,w*.71,.57,-.19],[intake-2,w*1.16,1.24,-.08,skin],[.21,w*1.34,1.46,0,skin],[-4.71,w*1.21,1.53,0,shade],[-7.49,w*1.14,1.42,0,skin],[back+2.41,w*1.09,w*1.04,0,dark],[back+2.01,w*1.10,w*1.06,0,panel],[back+1.61,w*1.06,w*1.05,0,low],[back+.28,w*1.04,w*1.04,0,dark],[back,w,w,0,ink]],12);
-   let start=fox?1.7:eagle?1.48:.88,end=fox?4.38:eagle?4.07:3.37;
+   let start=naval?1.42:fox?1.7:eagle?1.48:.88,end=naval?4.22:fox?4.38:eagle?4.07:3.37;
    face([[start,.45,intake+.45],[end,.38,intake+.08],[end-.15,-1.46,intake-1.37],[start,-1.53,intake-.71]],black);
    face([[end,.38,intake+.08],[end-.15,-1.46,intake-1.37],[en+w,-1.16,-4.53],[en+w,.29,-2]],shade);
    face([[start,.49,intake+.54],[end,.43,intake+.12],[end,.78,intake-1.76],[start,.94,intake-1.88]],side);
    face([[en-.75,1.18,1.05],[en,1.52,.18],[en+.18,1.57,-4.17],[en-.76,1.21,-5]],bee?accent:panel);
    if(fox)face([[en+.53,1.36,-1.8],[en+1.31,.86,-1.38],[en+1.33,.89,-4.17],[en+.56,1.41,-4.75]],lit)
   }
-  const tail=fox?foil(2.41,8.71,-4.63,-9.48,-11.52,-12.72,-.09):
+  const tail=naval?foil(2.3,8.69,-4.73,-9.56,-11.89,-12.78,.02):swift?foil(1.8,6.35,-6.46,-8.8,-12.79,-9.8,-.12):fox?foil(2.41,8.71,-4.63,-9.48,-11.52,-12.72,-.09):
     eagle?foil(2.83,8.57,-5.27,-9.77,-11.73,-12.48,-.11):
     bee?foil(1.59,7.95,-4.44,-8.21,-10.73,-11.34,.03):
     foil(2.41,8.52,-6.7,-10.33,-13.06,-12.13,.04);
@@ -3434,6 +3560,8 @@ function buildJet(jet){
   if(raptor)strip(tail,.82,.97,accent,4,.16,.24);
   // Fins have different cant, taper, root and fin-tip markings.
   const [baseX,cant,root,top,front,tip,aft,rear]=
+   naval?[3.93,.055,.31,6.35,-3.58,-7.28,-10.42,-10.62]:
+   swift?[2.69,.63,.36,4.85,-3.18,-7.26,-9.33,-9.21]:
    fox?[3.11,.125,.42,6.16,-3.55,-7.31,-9.58,-10.19]:
    eagle?[3.66,.025,.12,7.46,-3.49,-6.74,-9.94,-10.65]:
    bee?[2.58,.39,.5,6.09,-1.15,-5.08,-7.48,-8.47]:
@@ -3446,7 +3574,10 @@ function buildJet(jet){
    mark([[.7,.17],[.77,.8],[.81,.8],[.75,.15]],black,2);
    mark([[0,.81],[0,1],[1,1],[1,.81]],raptor?side:accent,3);
    mark([[0,.78],[0,.82],[1,.82],[1,.78]],fox?ivory:cap,4);
-   if(fox){
+   if(naval||swift){
+    mark([[.12,.62],[.63,.7],[.74,.54],[.18,.45]],cap,3);
+    mark([[.18,.37],[.74,.47],[.79,.38],[.24,.23]],accent,4)
+   }else if(fox){
     mark([[.11,.25],[.56,.73],[.76,.73],[.3,.25]],ivory,3);
     mark([[.39,.25],[.8,.67],[.86,.45],[.57,.25]],red,4)
    }else if(eagle){
@@ -3472,14 +3603,14 @@ function buildJet(jet){
  }
 }
 function railHeightFor(j,k){return j.id==='fa18'&&k<2?.04:j.id==='f14'&&k>1?-1.62:-.81}
-function buildFleet(){
- for(const j of fleet){
-  j.mesh=[];j.joints=[];
-  if(j.id==='f27')model(j.mesh);else buildJet(j)
- }
+function repaint(j,id){
+ if(j.paint===id)return;
+ j.paint=id;j.mesh=[];j.joints=[];j.wingAngle=0;
+ if(j.id==='f27')model(j.mesh,finishes[id].tones);else buildJet(j);
+ j.bounds=j.mesh.flatMap(g=>g.points);
+ if(j.icon)renderSwatch(j,j.icon)
 }
-
-buildFleet();
+for(const j of fleet)repaint(j,j.fit.paint);
 function puff(p,r,c,a=1,v=1,rot=0){disc(p,cam[0],cam[1],r,r*v,c,a,9,rot)}
 function ribbon(a,b,r,r2,c,op=1){
  let side=cross(plus(b,a,-1),plus(eye,a,-1)),len=hypot(...side);
@@ -3495,7 +3626,7 @@ function craft(){
  for(let group of airframe.mesh){
   if(group.rail>=0&&rails[group.rail]>0)continue;
   let p=group.points.map(v=>at(P,axes,...v)),c=group.colors;
-  if(group.rail>=0&&weapon!==rounds[0]&&(group.points.length===3||group.points.every(v=>v[2]>0)))c=weapon.burn;
+  if(group.rail>=0&&(group.points.length===3||group.points.every(v=>v[2]>0)))c=railWeapon(group.rail).burn;
   if(Array.isArray(c)){
    let n=cross(plus(p[1],p[0],-1),plus(p[2],p[0],-1));
    let t=dot(n,light)*Math.sign(dot(n,plus(eye,p[0],-1)))/max(.00001,hypot(...n));
@@ -3741,9 +3872,10 @@ speaker(false);
 function magazine(){
  let g=$('stores').getContext('2d');g.clearRect(0,0,33,15);
  $('count').textContent=remaining();
+ $('capacity').textContent=fit().bins?'/2':'/4';
  $('touchCount').textContent=remaining();
  for(let j=0;j<4;j++){
-  let c=rails[j]>0?'#6a5a72':weapon.color,x=4+j*8;
+  let c=rails[j]>0?'#6a5a72':railWeapon(j).color,x=4+j*8;
   box(x,1,1,12,c,g);box(x-1,3,3,9,c,g);box(x-2,10,5,3,c,g);box(x-1,13,3,1,c,g)
  }
 }
@@ -3931,7 +4063,7 @@ function cockpit(){
  bevel(-230,ty2,34,17,'#706272');box(-228,ty2+5,30,4,'#171425');box(-228,ty2+5,30,1,orange);
  label('STORES',214,32,ice);
  for(let i=0;i<4;i++){
-  let a=197+i*11;box(a-4,44,9,26,coal);let h=round(22*(1-rails[i]/refill[i]));box(a-2,68-h,5,h,rails[i]>0?orange:teal)
+  let a=197+i*11;box(a-4,44,9,26,coal);let h=round(22*(1-rails[i]/refill[i]));box(a-2,68-h,5,h,rails[i]>0?orange:fit().bins?railWeapon(i).color:teal)
  }
  for(let i=0;i<3;i++){let a=198+16*i;circle(a,97,6,coal);box(a-2,88,5,10,steel);box(a-2,87,5,4,ice)}
  for(let k of [-1,1]){
@@ -4245,6 +4377,9 @@ function renderSwatch(jet,canvas){
 }
 function drawCode(jet,c=$('typeArt')){
  const letters={
+  'U':['11011','11011','11011','11011','11011','11111','01110'],
+  'X':['11011','11011','01110','00100','01110','11011','11011'],
+  '3':['11110','11111','00011','01110','00011','11111','11110'],
   'D':['11110','11111','11011','11011','11011','11111','11110'],
   'G':['01111','11111','11000','11011','11011','11111','01111'],
   'R':['11110','11111','11011','11110','11110','11011','11011'],
@@ -4288,15 +4423,28 @@ function updateBadge(){
  $('openHangar').setAttribute('aria-label','Hangar. Selected aircraft: '+name);
  for(let i=0;i<fleet.length;i++)fleet[i].button.classList.toggle('equipped',i===equipped)
 }
+function showFinish(i,play=true){
+ draft.paint=i;
+ repaint(airframe,i);articulate();
+ $('finishName').textContent=finishes[i].name;
+ const stock=finishes[0].chip.querySelector('i');
+ stock.style.setProperty('--stripe',airframe.tone);
+ stock.style.setProperty('--base',['#f9ecd5','#9bbacf','#3859ae','#778c9f','#ddd2c6','#9adeef','#746d9a'][preview]);
+ finishes.forEach((p,n)=>p.chip.setAttribute('aria-pressed',String(i===n)));
+ $('hangar').style.setProperty('--livery',finishes[i].tones?'#'+finishes[i].tones[5].toString(16).padStart(6,'0'):airframe.tone);
+ if(play){beep(606+i*72,.06);focusFlight()}
+}
 function previewJet(i,tone=true){
+ if(draft)repaint(airframe,airframe.fit.paint);
  preview=(i+fleet.length)%fleet.length;
  const j=airframe=fleet[preview];
+ draft={...j.fit};syncFit();
  for(const f of fleet)f.button.setAttribute('aria-pressed',String(f===j));
  $('airRole').textContent=j.role;
- $('airCount').textContent=String(preview+1).padStart(2,'0')+' / 05';
+ $('airCount').textContent=String(preview+1).padStart(2,'0')+' / '+String(fleet.length).padStart(2,'0');
  $('airName').textContent=j.name;
  $('airNote').textContent=j.note;
- $('hangar').style.setProperty('--livery',j.tone);
+ showFinish(draft.paint,false);
  $('useJet').textContent='USE '+j.code;
  drawCode(j);
  const performanceData=[
@@ -4362,10 +4510,12 @@ function openHangar(){
 function closeHangar(commit=false,internal=false){
  if(!hangar)return;
  if(commit){
+  airframe.fit=draft;saveFit();
   equipped=preview;updateBadge();
   try{localStorage.setItem('patrol.airframe',fleet[equipped].id)}catch{}
  }
- airframe=fleet[equipped];hangar=false;inspect.hand=-1;
+ repaint(airframe,airframe.fit.paint);
+ draft=null;airframe=fleet[equipped];hangar=false;inspect.hand=-1;syncFit();
  $('hangar').hidden=true;$('brief').hidden=false;
  flyby(0);resetInput();
  if(returnToSky&&!internal)menu(false);
@@ -4381,10 +4531,18 @@ function hangarKey(e){
  else if(c==='Enter'||c==='NumpadEnter'||c==='Space'||k===' ')closeHangar(true);
  else if(c==='ArrowLeft'||c==='KeyA'||c==='ArrowUp'){previewJet(preview-1);focusFlight()}
  else if(c==='ArrowRight'||c==='KeyD'||c==='ArrowDown'){previewJet(preview+1);focusFlight()}
+ else if(c==='KeyL'||k==='l')showFinish((draft.paint+1)%finishes.length);
  else if(c==='KeyV'||k==='v')setPose(inspect.view+1);
- else if(/^(Digit|Numpad)?[1-5]$/.test(c)){previewJet(+c.slice(-1)-1);focusFlight()}
+ else if(/^(Digit|Numpad)?[1-7]$/.test(c)){previewJet(+c.slice(-1)-1);focusFlight()}
 }
 function initializeHangar(){
+ finishes.forEach((p,i)=>{
+  const btn=p.chip=document.createElement('button'),[low,,lit,,,mark]=p.tones||[0x78778b,0,0xf4e7ca,0,0,0xeb433b];
+  btn.type='button';btn.title=p.name;btn.setAttribute('aria-label','Paint: '+p.name);
+  const hex=v=>'#'+v.toString(16).padStart(6,'0');
+  btn.innerHTML='<i style="--base:'+hex(lit)+';--low:'+hex(low)+';--stripe:'+hex(mark)+'"></i>';
+  btn.onclick=()=>showFinish(i);$('paints').appendChild(btn)
+ });
  for(let i=0;i<fleet.length;i++){
   const j=fleet[i],button=j.button=document.createElement('button');
   j.bounds=j.mesh.flatMap(group=>group.points);
@@ -4506,13 +4664,26 @@ function renderExhibit(){
  g.save();g.translate(tx,ty);g.rotate(-.40);g.scale(scale,scale);
  g.drawImage(w.art,-90,-24);g.restore()
 }
+function selectPair(n){
+ editGroup=n;
+ previewRound(plan[max(0,n-1)])
+}
 function previewRound(n,play=true){
  inspected=(n+rounds.length)%rounds.length;
  const w=rounds[inspected];
+ if(!editGroup)plan.fill(inspected);else plan[editGroup-1]=inspected;
+ const split=plan[0]!==plan[1];
+ Array.from($('groups').children).forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(i===editGroup));
+  const a=rounds[plan[max(i-1,0)]];
+  b.querySelector('b').textContent=i?a.name:'FLEX';
+  b.style.setProperty('--bin',i?a.color:'#ffdc93')
+ });
+ $('groupHelp').textContent=!editGroup?'All four slots • E cycles all missiles':split?'Two pairs • E swaps pairs in flight':'Pick a different missile to split the pairs';
  $('rack').style.setProperty('--swatch',w.color);
  for(const item of rounds){
   item.card.setAttribute('aria-pressed',String(item===w));
-  item.card.classList.toggle('equipped',item===weapon)
+  item.card.classList.toggle('equipped',plan.includes(rounds.indexOf(item)))
  }
  $('missileRole').textContent=w.role;
  $('rackNumber').textContent='0'+(inspected+1)+' / 04';
@@ -4520,9 +4691,10 @@ function previewRound(n,play=true){
  $('ammoNote').textContent=w.note;
  $('armRange').textContent=w.range+' M';
  $('armTime').textContent=w.acquire.toFixed(2)+' S';
- $('armDamage').textContent=w.damage+(w.burst>1?' × 3':'');
+ $('armDamage').textContent=w.damage+(w.burst>1?(split?' × 2':' × 3'):'');
  $('armReload').textContent=w.rearm.toFixed(1)+' S';
- $('armUse').textContent='EQUIP '+w.name;
+ $('armUse').textContent=split?'EQUIP PAIRS':'EQUIP '+w.name;
+ if(split&&w.burst>1)$('ammoNote').textContent='Up to two targets on this pair. Use ALL for a three-shot salvo.';
  frameCell=-1;renderExhibit();if(play)beep(430+inspected*94,.075);
  focusFlight()
 }
@@ -4530,12 +4702,21 @@ function openRack(){
  if(!active()||!briefing||rackOpen)return;
  resetInput();rackOpen=true;
  $('brief').hidden=$('hangar').hidden=true;
- $('rack').hidden=false;previewRound(rounds.indexOf(weapon),false);
+ const {bins,active:primary}=fit();
+ plan=bins?bins.slice():[primary,primary];
+ editGroup=bins?bins.indexOf(primary)+1:0;
+ $('armTitle').textContent=airframe.code+' / LOADOUT';
+ $('rack').hidden=false;previewRound(primary,false);
  beep(550,.093)
 }
 function closeRack(save=false){
  if(!rackOpen)return;
- if(save)chooseWeapon(inspected,false);
+ if(save){
+  const config=fit();
+  config.bins=plan[0]===plan[1]?null:plan.slice();
+  config.active=config.bins?config.bins[0]:inspected;
+  syncFit();if(!draft)saveFit()
+ }
  rackOpen=false;$('rack').hidden=true;
  $('hangar').hidden=!hangar;$('brief').hidden=hangar;
  if(hangar)inspect.bounds=null;
@@ -4547,12 +4728,14 @@ function rackKey(e){
  e.preventDefault();if(e.repeat)return;
  const number=/^(?:Digit|Numpad)?([1-4])$/.exec(c);
  if(number)previewRound(+number[1]-1);
+ else if(c==='KeyG')selectPair((editGroup+1)%3);
  else if(c==='Escape'||c==='KeyM'||c==='KeyH')closeRack();
  else if(['Enter','NumpadEnter','Space',' '].includes(c))closeRack(true);
  else if(['ArrowLeft','ArrowUp','KeyA'].includes(c))previewRound(inspected-1);
  else if(['ArrowRight','ArrowDown','KeyD','KeyE'].includes(c))previewRound(inspected+1)
 }
 function initializeRack(){
+ Array.from($('groups').children).forEach((b,i)=>b.onclick=()=>selectPair(i));
  rounds.forEach((w,i)=>{
   const el=w.card=document.createElement('button');
   el.type='button';el.className='round';
