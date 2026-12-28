@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Patrol 10.0 • Airlink</title>
+<title>巡航 · Patrol 10.0 联机版</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#211d38;--ivory:#fff2cb;--coral:#ff835c;--unit:clamp(1px,.16vw,3px)}
@@ -718,6 +718,22 @@ body.airlink #modes{display:none}
 #netBox .capacity{align-self:stretch;font-size:.9em;padding:.84em .1em}
 @media(min-aspect-ratio:11/10) and (max-height:600px){#netBox{margin-left:4vw;width:min(48vw,420px)}}
 @media(max-aspect-ratio:11/10){#network #netBox{font-size:clamp(12px,min(3.4vw,1.55vh),16px)}}
+
+#language{position:absolute;right:max(3vw,env(safe-area-inset-right));top:calc(max(4.5vh,env(safe-area-inset-top)) + 52px);font:600 13px/1.4 "IBM Plex Mono","Microsoft YaHei","PingFang SC",sans-serif;letter-spacing:.035em;padding:.55em 1em;color:#ffedc3;border-right:3px solid #82e5df;min-width:6.75em}
+#language:is(:hover,:focus-visible){background:#ffdd99;color:#151d37}
+html:lang(zh) body{font-family:"IBM Plex Mono","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif}
+html:lang(zh) :is(.result h1,#netBox h2,#placeTitle,#hangTitle h1,#atlas h1,#rackHead h1,#airName,#netTitle){font-family:"IBM Plex Mono","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;font-weight:900;letter-spacing:.06em}
+html:lang(zh) :is(#briefText,#airNote,#ammoNote,#placeInfo,#words,#netState){letter-spacing:.025em;text-wrap:pretty}
+html:lang(zh) #netJoin{white-space:nowrap;flex-shrink:0}
+html:lang(zh) :is(#netSeats,#netGear,#netState,#netBox small,#tourList button,.altModes button,#flightTools,#hints,#modes,#groupHelp,#stats){letter-spacing:0}
+html:lang(zh) #missionRound:before{content:"切换 "}
+@media(max-width:540px){html:lang(zh) .goal:before{content:"5 分"}}
+html:lang(zh) #brief #briefText{line-height:1.6}
+html:lang(zh) #brief #openAtlas span,html:lang(zh) #brief #openHangar span,html:lang(zh) #brief #openRack span{white-space:nowrap}
+@media(max-height:600px){html:lang(zh) #brief #briefText{line-height:1.33}}
+@media(max-aspect-ratio:11/10),(max-height:580px){#language{left:max(4vw,env(safe-area-inset-left));top:max(2.65vh,env(safe-area-inset-top));right:auto;font-size:11px;z-index:1}}
+@media(min-aspect-ratio:11/10) and (max-height:580px){#language{left:auto;right:calc(3vw + 120px);top:2.6vh}}
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Press+Start+2P&amp;display=swap" media="print" onload="this.media='all'">
 </head>
@@ -785,6 +801,7 @@ body.airlink #modes{display:none}
 </section>
 <button id="netExit" hidden>LEAVE &nbsp; M</button>
 <section id="brief" aria-label="Mission briefing" hidden>
+ <button type="button" class="plate" id="language">English</button>
  <div id="preflight">
   <canvas id="heroLogo" width="184" height="51" aria-label="Patrol • Last Light"></canvas>
   <div class="order">
@@ -900,6 +917,461 @@ body.airlink #modes{display:none}
 'use strict';
 // All distances are local game units. X is east, Y is up and Z is north.
 const $=id=>document.getElementById(id), screenEl=$('screen'),scene=$('scene'),deck=$('deck'),ctx=deck.getContext('2d');
+
+// Localization is presentation-only. Saves, invitations and network messages use stable IDs.
+const isCN=(()=>{
+ const lang=new URL(location.href).searchParams.get('lang');
+ if(lang==='en'||lang==='zh')return lang==='zh';
+ try{return localStorage.getItem('patrol.language')!=='en'}catch{return true}
+})();
+const cnText=new Map(`ARCADE|街机
+BATTLE|人机对战
+MISSION|任务
+YOU|我方
+FIRST TO 5|先得 5 分
+CPU|电脑
+HP|耐久
+AIR BATTLE|空战对决
+VICTORY|胜利
+DEFEAT|战败
+NEXT|下一关
+REMATCH R|再战 R
+REPLAY R|重玩 R
+SOUND OFF|音效关
+SOUND ON|音效开
+NO AUDIO|音效不可用
+Steer|转向
+Roll|翻滚
+Hold to boost|按住加力
+Cannon|机炮
+Fire / Hold cam|发射 / 长按跟拍
+View|视角
+Click to enable keyboard|点击启用键盘操作
+SWAP|切换
+SKIP|跳过
+FLARES|干扰弹
+VIEW|视角
+ROLL|翻滚
+BOOST|加力
+CANNON|机炮
+MSL|导弹
+AIRLINK|联机
+BACK|返回
+FRIEND MATCH|好友对战
+CALLSIGN|呼号
+1 V 1|1 对 1
+2–4 FREE FOR ALL|2–4 人混战
+CREATE ROOM|创建房间
+OR JOIN A FRIEND|或输入好友的房间码
+ROOM CODE|房间码
+JOIN|加入
+COPY INVITE|复制邀请链接
+READY|准备
+LEAVE M|退出 M
+DUSK|黄昏
+DAWN|黎明
+NIGHT|夜晚
+DECK|航母
+MAP + WX|地图与天气
+HANGAR|机库
+MISSILES|导弹
+LAUNCH MISSION|开始任务
+LANDING|着舰训练
+ONLINE|联机
+FLIGHT PLAN|飞行计划
+LOCATION|区域
+TIME OF DAY|时段
+WEATHER|天气
+APPLY PLAN|应用计划
+STOCK|原厂
+GLACIER|冰川
+CINDER|余烬
+TIDAL|潮汐
+PHANTOM|幻影
+SUNDOG|旭日
+TOP VIEW|俯视
+SIDE VIEW|侧视
+3D VIEW|立体视角
+TOP SPEED|极速
+TURN RATE|转向速率
+ROLL TIME|翻滚用时
+LOADOUT|武器挂载
+ALL ×4|全部 ×4
+FLEX|自由切换
+PAIR A ×2|A 组 ×2
+PAIR B ×2|B 组 ×2
+LOCK RANGE|锁定距离
+BASE LOCK|锁定时间
+DAMAGE|伤害
+REARM|装填时间
+Target|切换目标
+Hold to pursue|按住追击
+Flares|干扰弹
+Gun|机炮
+Fire|发射
+A / D STEER|A / D 修正方向
+HOLD Q · ASSIST|按住 Q 辅助着舰
+V · VIEW|V 切换视角
+PAUSED|已暂停
+T Select target · Hold Q to pursue|T 切换目标 · 按住 Q 追击
+F Fire on lock · C Drop flares|F 锁定后发射 · C 释放干扰弹
+E Cycle missile · 1–4 Select|E 切换导弹 · 1–4 选择弹种
+SHIFT Boost · X Brake & turn|Shift 加力 · X 减速转弯
+Hold F / Right click Missile cam|按住 F 或鼠标右键跟拍导弹
+Drag middle mouse / VIEW Look around|拖动鼠标中键或视角键环顾四周
+RESUME|继续
+RESTART|重新开始
+BRIEFING|任务简报
+CHARTING LAKES|正在绘制湖区
+Could not prepare flight display|飞行画面初始化失败
+STANDARD|标准弹
+A reliable single shot. Steady tracking and a balanced reload.|单发射击，跟踪稳定，装填速度适中。
+CLOSE RANGE|近距快锁弹
+Fast lock in a wide arc. Stay close and fire in quick succession.|大角度快速锁定，适合贴近目标连续发射。
+LONG RANGE|远程重弹
+High damage at long range. Keep the target near the center to lock.|射程远、威力大。让目标保持在准星附近才能锁定。
+MULTI-LOCK|多目标弹
+Hit up to three targets at once. Each lock uses one missile. Fans out in free flight.|最多同时攻击三个目标，每个目标消耗一枚导弹。自由飞行时呈扇形散射。
+LOADED|已挂载
+NO LOCK|未锁定
+OUT OF RANGE|超出射程
+RELOADING|装填中
+TOMCAT|雄猫
+FLEET INTERCEPTOR|舰队截击机
+Wings sweep back at speed and spread out as you slow down.|高速时机翼向后收拢，减速时自动展开。
+EAGLE|鹰
+AIR SUPERIORITY|制空战斗机
+The strongest acceleration and highest boost speed.|加速性能最强，开启加力后极速最高。
+HORNET|大黄蜂
+CARRIER MULTIROLE|舰载多用途战斗机
+The tightest turns in the fleet. Built for close pursuit.|转弯半径最小，擅长近距离缠斗。
+RAPTOR|猛禽
+STEALTH FIGHTER|隐身战斗机
+Fast rolls, flat exhausts and concealed missile bays.|翻滚迅捷，配备扁平尾喷口和内置弹舱。
+KESTREL|红隼
+PATROL ORIGINAL|初代座机
+Balanced speed and handling. The original Patrol jet.|速度与操控均衡，保留初代 Patrol 的飞行手感。
+FLANKER|侧卫
+NAVAL FIGHTER|舰载战斗机
+Broad wings and canards. Tight turns with a measured roll.|宽翼与前置鸭翼让转弯更灵活，翻滚较慢。
+SHRIKE|伯劳
+PATROL PROTOTYPE|巡航原型机
+Forward-swept wings. Quick rolls and a high boost speed.|采用前掠翼，翻滚迅速，加力后极速出色。
+SWEEP|扫荡
+ESCORT|护航
+ACE|王牌
+LAST LIGHT|黄昏拦截
+INTERCEPT|拦截
+Fly with Lark 2. Break two enemy formations, then take down their ace, Ember.|与 LARK 2 协同作战，突破两波敌机编队，最后击落王牌飞行员 EMBER。
+AIRSPACE SECURE|已夺取制空权
+SKY BRIDGE|晨光护航
+Guard Atlas through three ambushes. Take out the marked raider before it fires.|掩护运输机 ATLAS 突破三次伏击。优先击落带标记的敌机，别让它开火。
+ATLAS IS SAFE|ATLAS 已安全抵达
+GUARD|掩护
+PASS|山口
+GATE|关隘
+NIGHTFALL|极光夜战
+TIME ATTACK|限时挑战
+Beat the clock under the northern lights. Each kill adds 7 seconds. Two aces await.|在极光下限时迎战。每击落一架敌机增加 7 秒，最后将同时迎战两位王牌。
+NIGHT SKY CLEAR|夜空已肃清
+HUNT|猎杀
+ECHO|回声
+TWINS|双星
+SEA WING|航母行动
+CARRIER|航母起降
+Launch from Meridian. Clear four contacts, then bring your jet home. Hold Q to assist landing.|从子午线号弹射起飞，击落四架敌机后返航。按住 Q 可辅助着舰。
+BACK ON DECK|已安全着舰
+SCREEN|警戒
+FLEET|舰队
+AMBER LAKE|琥珀湖
+LAKE|湖区
+Autumn woods and winding bays.|秋林沿湖岸铺开，水湾曲折蜿蜒。
+RED MESA|红岩峡谷
+MESA|峡谷
+Follow the river between sandstone towers.|沿河谷飞行，穿过高耸的砂岩石柱。
+FROST SOUND|霜雪峡湾
+FJORD|峡湾
+Snow ridges rise above a narrow fjord.|狭长的峡湾两侧，覆雪的山脊拔地而起。
+JADE REEF|翡翠群礁
+REEF|群礁
+Tropical islands and the Meridian fleet.|飞越热带群岛，寻找子午线号航母编队。
+NOON|正午
+LIVE|动态
+CLEAR|晴朗
+MIST|薄雾
+STORM|雷暴
+SNOW|降雪
+WX|天气
+FIXED|固定
+STEADY|稳定
+Carrier runway required. Use 01–03 for other maps.|本任务需要航母甲板。选择任务 01–03 可切换其他地图。
+SOLO|单人
+Stay close. Stop Hook before it fires.|跟紧我，在 HOOK 开火前拦住它。
+Three contacts. Cover our turn.|发现三架敌机，掩护我们转弯。
+Final pass. Talon leads the attack.|最后一波！TALON 正在领队进攻。
+MERIDIAN|子午线号
+Second pair inbound. Mako is their ace.|第二批双机来袭，警惕王牌 MAKO。
+Airborne. Clear the fleet perimeter.|已升空。清除舰队周围的敌机。
+RELAY|指挥台
+Each kill buys seven seconds.|每击落一架，增加七秒。
+Frost flight ahead. Keep moving.|FROST 编队就在前面，保持机动。
+Two of us. One clock.|我们有两个人，你只有一个倒计时。
+Hold pursuit. Fire on gold lock.|按住追击，锁定框变金色后开火。
+Hold Q to pursue. Fire on gold lock.|按住 Q 追击，锁定框变金色后开火。
+Escorts on both sides. Watch your six.|两侧都有护航机，小心身后！
+Behind you, Lark. Try to keep up.|LARK，我在你后面。试着跟上我。
+Sky clear. Returning to the ship.|空域安全，准备返航。
+Screen clear. Reloading for the second pair.|首波已清除，正在装填，准备迎战第二批敌机。
+Airspace clear. Stay with us.|空域安全，继续掩护我们。
+Rearming. Watch the clock.|正在补充弹药，注意时间。
+Sky clear. Reloading your missiles.|敌机已清除，正在装填导弹。
+Escort down. One more contact. It is Ember.|护航机已击落。还剩一架，是 EMBER！
+ATLAS LOST|ATLAS 被击落
+Heavy damage. We need cover!|机体严重受损，请求掩护！
+We took a hit. Marking the attacker.|我们中弹了，正在标记敌机。
+RETURNING|返航中
+SAFE|安全
+ARMED|可开火
+On your left. Covering fire.|我在你左侧，提供火力掩护。
+Missile inbound! Tap Flares.|导弹来袭！点击干扰弹！
+Missile inbound! Press C for flares.|导弹来袭！按 C 释放干扰弹！
+TIME EXPIRED|时间耗尽
+Tap Target to switch. Hold pursuit to follow.|点击切换目标，按住追击自动跟随。
+Press T to switch targets. Hold Q to follow.|按 T 切换目标，按住 Q 追击。
+PULL UP|拉起
+LOW|低空
+PURSUIT|追击中
+MANUAL|手动
+FLARES OUT|已释放干扰弹
+EVADED|已躲避
+WAVE CLEAR|本波已清除
+REARMING|补充弹药
+Top|俯视
+Chase|追尾
+Cockpit|座舱
+AIM AT RED JETS|瞄准红色敌机
+GOLD = LOCK|金框表示已锁定
+BACK IN FLIGHT|重新升空
+SHIELD ON|保护中
+MISSION CLEAR|任务完成
+MISSION FAILED|任务失败
+LANDING CLEAR|着舰成功
+ASSISTED|辅助着舰
+AIRCRAFT LOST|座机被击落
+DOWN|被击落
+RESPAWNING|重生中
+LOCK|锁定
+RELOAD|装填
+RANGE|过远
+TRACK|跟踪
+EVADE|闪避
+SHIELD|保护中
+FREE LOOK|自由观察
+FINAL KILL|决胜击落
+MISSILE CAM|导弹视角
+TARGET DOWN|目标已击落
+IMPACT|命中
+END OF TRACK|跟拍结束
+ENGINE FIRE|发动机起火
+WING DAMAGE|机翼受损
+C FLARES|C 干扰弹
+CATAPULT 01|一号弹射器
+HOOK ON|已挂索
+TOUCHDOWN|接地
+GO AROUND|复飞
+LAUNCH|起飞
+FINAL|最后进近
+TRAPPED|已挂索
+WAVE OFF|复飞
+Catapult one. Stand by for launch.|一号弹射器就位，准备起飞。
+Try again. Hold assist to line up.|再来一次。按住辅助着舰，对准中线。
+Center the diamond. Hold assist for guidance.|让菱形标记居中，按住辅助着舰进行引导。
+Wave off. Another pass is ready.|复飞！准备重新进近。
+CATAPULT|弹射
+GEAR UP|收起落架
+ROTATE|抬头
+ON LINE|已对正
+ASSIST|辅助
+MOVE LEFT|向左修正
+MOVE RIGHT|向右修正
+GEAR DOWN|起落架已放下
+FREE FLIGHT|自由飞行
+Graphics interrupted. Reload to fly again.|图形渲染中断，请刷新页面。
+BAKING SUNLIGHT|正在计算光照
+SURVEYING RIDGES|正在生成山脊
+CHARTING SECTORS|正在绘制空域
+WARMING ENGINES|正在预热引擎
+All four slots • E cycles all missiles|共用四个挂点 · 按 E 切换全部弹种
+Two pairs • E swaps pairs in flight|双组挂载 · 飞行中按 E 切换
+Pick a different missile to split the pairs|选择另一种导弹，启用双组挂载
+EQUIP PAIRS|装备两组导弹
+Up to two targets on this pair. Use ALL for a three-shot salvo.|本组最多锁定两个目标。选择全部挂点可三发齐射。
+Invitation loaded. Choose a callsign and join.|已读取邀请，填写呼号后即可加入。
+Choose a jet and map in the main menu.|可在主菜单更换战机和地图。
+Enter the 6 characters on the invite.|请输入邀请链接中的六位房间码。
+Use 1–10 letters, numbers or dashes.|呼号限 1–10 位，可用英文字母、数字和短横线。
+Reconnecting…|正在重新连接…
+Connecting to room…|正在连接房间…
+Open the hosted game to play online.|请打开在线版游戏进行联机。
+Room service unavailable.|房间服务暂时不可用。
+Signal lost. Reconnecting…|信号中断，正在重连…
+RECONNECTING|正在重连
+Connection lost. Check your network and rejoin.|连接中断，请检查网络后重新加入。
+FLIGHT ROOM|飞行大厅
+FREE FOR ALL|自由混战
+LEAVE|离开
+WAIT|未准备
+OPEN|空位
+AWAY|离线
+HOST|房主
+REMATCH|再来一局
+START ROUND|开始对战
+CANCEL READY|取消准备
+Squadron ready. Launch when ready.|全员就绪，可以开始对战。
+Share the invite or room code with a friend.|将邀请链接或房间码发给好友。
+Waiting for pilots to ready up.|等待其他飞行员准备。
+Ready. Waiting for launch.|已准备，等待房主开始。
+The host sets the map and weather.|地图和天气由房主设置。
+TOP|领先
+FORMING UP|集结中
+FIGHT|开战
+AIRBORNE|已升空
+Invite copied. Send the link to your friend.|邀请链接已复制，发给好友即可。
+Copy the selected link.|请复制已选中的链接。
+LAST PILOT • ROUND ENDED|只剩一名飞行员，本轮结束
+Session expired|席位已过期，请重新加入
+Code in use. Try again|房间码已被占用，请重试
+Invalid flight plan|飞行计划无效
+Room not found|未找到房间，请检查房间码
+Round already started|本轮已开始，请等待下一轮
+Room full|房间已满
+Check equipment|请检查战机和武器配置
+Callsign taken|呼号已被占用，请更换
+No seat|暂无空位
+DRAW|平局
+Busy|服务繁忙
+Invalid input|输入无效
+Invalid message|消息无效
+Patrol flight game|巡航飞行游戏
+Game mode|游戏模式
+Free flight (B)|自由飞行 (B)
+Battle three AI pilots (B)|对战三架电脑战机 (B)
+Mission briefing (M)|任务简报 (M)
+Battle score|对战比分
+Toggle sound|切换音效
+Hold to fire|按住连续开火
+Change view. Drag middle mouse to look around.|切换视角，按住鼠标中键拖动可环顾四周。
+Cycle missile|切换导弹
+Tap to switch, drag to look around|点击切换视角，拖动环顾四周
+Missile|导弹
+Online air combat|联机空战
+Invite link|邀请链接
+Mission briefing|任务简报
+Select operation|选择任务
+Last Light • Intercept|黄昏拦截
+Sky Bridge • Escort|晨光护航
+Nightfall • Time attack|极光夜战
+Sea Wing • Carrier operations|航母行动
+Flight plan across the lake basin|湖区飞行路线
+Map and weather (G)|地图与天气 (G)
+Select aircraft (H)|选择战机 (H)
+Choose missiles (E)|选择导弹 (E)
+Skip combat and practice landing|跳过空战，直接练习着舰
+Friend match (O)|好友对战 (O)
+Select aircraft|选择战机
+Flight plan|飞行计划
+Time of day|时段
+Weather|天气
+Region|区域
+Aircraft select|战机选择
+Back without changing aircraft|返回并保留原来的战机
+Aircraft preview. Drag to rotate.|战机预览，拖动可旋转。
+Aircraft paint|战机涂装
+Change inspection angle|切换预览角度
+Select a fighter for preview|选择要预览的战机
+Missile select|导弹选择
+Back without changing missile|返回并保留原来的挂载
+Choose missile stations|选择导弹挂点
+All stations • switch freely during flight|全部挂点，飞行中可自由切换
+Pair A • assign two stations|A 组，分配两个挂点
+Pair B • assign two stations|B 组，分配两个挂点
+Missile preview|导弹预览
+Pause mission|暂停任务
+Pause (Esc)|暂停 (Esc)
+Mission telemetry|任务状态
+Mission controls|任务操作
+Hold to follow the selected target|按住追击选定的目标
+Hold to follow missile|按住跟拍导弹
+Cycle missile. Current missile:|切换导弹，当前为
+Switch missile (E or 1–4)|切换导弹 (E 或 1–4)
+Missiles. Selected:|已选导弹
+Hangar. Selected aircraft:|已选战机
+Map and weather:|地图与天气
+Paint:|涂装
+NEW PERSONAL BEST|刷新个人纪录
+Patrol • Free Flight|巡航 · 自由飞行
+Patrol • Last Light|巡航 · 黄昏拦截
+FREE|自由
+ICE|冰原
+FROST|霜刃
+CAP|巡逻
+RIDGE|山脊
+HOME|返航
+Join timeout|加入超时，请重试
+WebGL 2 is required. Enable graphics acceleration and reload.|游戏需要 WebGL 2，请开启图形加速并刷新页面。
+Patrol •|巡航 ·`.trim().split('\n').map(line=>line.split('|')));
+function tr(value){
+ if(!isCN||typeof value!=='string')return value;
+ const s=value.trim().replace(/\s+/g,' ');
+ if(cnText.has(s))return cnText.get(s);
+ if(s.includes(' / '))return s.split(' / ').map(tr).join(' / ');
+ if(s.includes(' + '))return s.split(' + ').map(tr).join(' + ');
+ return s.replace(/^OP\. 0(\d)$/,'任务 0$1').replace(/^BEST /,'最佳 ')
+  .replace(/^(\d+) PTS$/,'$1 分').replace(/^(\d+) AWAY$/,'已发射 $1 枚')
+  .replace(/^(\S+) DOWN \+/,'击落 $1 +').replace(/^(\S+) DOWN$/,'击落 $1')
+  .replace(/^(\S+) dropped flares. Fire again!$/,'$1 释放了干扰弹，再发射一次！')
+  .replace(/^Wire (\d+)\. Welcome home\.$/,'挂住 $1 号索，欢迎归舰！')
+  .replace(/^(\S+) WINS$/,'$1 获胜').replace(/^LAUNCH IN /,'起飞倒计时 ')
+  .replace(/^LAUNCH /,'起飞 ').replace(/^WIRE (\d+)/,'$1 号索')
+  .replace(/^PASS (\d+)$/,'第 $1 次进近').replace(/^CAT 01$/,'弹射 01')
+  .replace(/^RIGHT (\d+) DEG$/,'右转 $1°').replace(/^LEFT (\d+) DEG$/,'左转 $1°')
+  .replace(/^LOCK /,'锁定 ').replace(/^FLIGHT (.+) S$/,'飞行 $1 秒')
+  .replace(/^(?:FLARE|FLR) (\d+)$/,'干扰弹 $1').replace(/^EQUIP /,'装备 ')
+  .replace(/^USE /,'选用 ').replace(/^(\d\d:\d\d) \+7S$/,'$1 击落 +7 秒')
+  .replace(/^TIME BANK \+(\d+)S$/,'加时 +$1 秒').replace(/^(\d+) LEFT$/,'剩余 $1 架')
+  .replace(/ ARMED$/,' 可开火').replace(/^RANK /,'评级 ').replace(/^SCORE /,'得分 ')
+  .replace(/^YOU /,'我方 ').replace(/ CPU$/,' 电脑');
+}
+const toggleLanguage=$('language');
+document.documentElement.lang=isCN?'zh-CN':'en';
+document.title=isCN?'巡航 · Patrol 10.0 联机版':'Patrol 10.0 • Airlink';
+toggleLanguage.textContent=isCN?'English':'简体中文';
+toggleLanguage.lang=isCN?'en':'zh-CN';
+toggleLanguage.onclick=()=>{
+ const dest=new URL(location.href),language=isCN?'en':'zh';
+ try{localStorage.setItem('patrol.language',language)}catch{}
+ dest.searchParams.set('lang',language);location.replace(dest.href)
+};
+if(isCN){
+ const root=$('screen'),walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ for(let n;n=walker.nextNode();){
+  if(!n.data.trim()||n.parentElement.closest('kbd,#language,script,style'))continue;
+  const raw=n.data.trim(),translated=tr(raw);
+  if(raw!==translated)n.data=n.data.replace(raw,translated)
+ }
+ for(const el of [root,...root.querySelectorAll('[title],[aria-label],[placeholder]')]){
+  for(const a of ['title','aria-label','placeholder'])if(el.hasAttribute(a))el.setAttribute(a,tr(el.getAttribute(a)))
+ }
+}
+function cnDraw(g,str,x,y,c,size=11,maxWidth=230,align='center'){
+ g.save();g.fillStyle=c;g.textAlign=align;g.textBaseline='middle';
+ g.font='bold '+size+'px "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif';
+ g.fillText(str,Math.round(x),Math.round(y),maxWidth);g.restore()
+}
+function cnBadge(g,str,x,y,c,half,size=11){
+ g.fillStyle='#11192eeb';g.fillRect(Math.round(x-half),Math.round(y-7),half*2+1,15);
+ cnDraw(g,str,x,y,c,size,half*2-3)
+}
 const {sin,cos,abs,atan2,hypot,min,max,floor,round,sqrt,PI}=Math,TAU=PI*2,deg=PI/180;
 const clamp=(v,l=0,h=1)=>min(h,max(l,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*(3-2*t),wrap=t=>atan2(sin(t),cos(t));
 const plus=(a,b,t=1)=>[a[0]+b[0]*t,a[1]+b[1]*t,a[2]+b[2]*t], scale=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -1429,7 +1901,7 @@ function useMap(i){
 }
 const gl=scene.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
 let ground,chart,treeCover,worldProg,meshProg,postProg,frame,depth,fb,vao,vbo,W=0,H=0,DW,DH,baseH=342;
-function fail(e){console.error(e);document.body.classList.add('loading');$('phase').textContent=e.message||String(e);$('rail').hidden=true}
+function fail(e){console.error(e);document.body.classList.add('loading');$('phase').textContent=tr(e.message||String(e));$('rail').hidden=true}
 function program(v,f){
  let p=gl.createProgram();
  for(let [src,type] of [[v,gl.VERTEX_SHADER],[f,gl.FRAGMENT_SHADER]]){
@@ -1540,20 +2012,20 @@ function switchWeapon(){
  chooseWeapon(bins?bins[Number(bins[0]===active)]:(active+1)%rounds.length)
 }
 function toastWeapon(message){
- const b=$('switchNote');b.textContent=message;b.hidden=false;
+ const b=$('switchNote');b.textContent=tr(message);b.hidden=false;
  clearTimeout(toastWeapon.timer);toastWeapon.timer=setTimeout(()=>b.hidden=true,1150)
 }
 function refreshWeapon(){
  document.documentElement.style.setProperty('--ammo',weapon.color);
- for(const el of document.querySelectorAll('[data-weapon]'))el.textContent=weapon.name;
+ for(const el of document.querySelectorAll('[data-weapon]'))el.textContent=tr(weapon.name);
  for(const btn of document.querySelectorAll('.swapRound')){
-  btn.setAttribute('aria-label','Cycle missile. Current missile: '+weapon.name);
-  btn.title='Switch missile (E or 1–4) • '+weapon.role
+  btn.setAttribute('aria-label',tr('Cycle missile. Current missile:')+' '+weapon.name);
+  btn.title=tr('Switch missile (E or 1–4)')+' • '+tr(weapon.role)
  }
  for(const id of ['openRack','hangRack']){
   const node=$(id),label=fit().bins?.map(k=>rounds[k].name).join(' + ')||weapon.name;
-  node.querySelector('b').textContent=label;
-  node.setAttribute('aria-label','Missiles. Selected: '+label);
+  node.querySelector('b').textContent=tr(label);
+  node.setAttribute('aria-label',tr('Missiles. Selected:')+' '+label);
   paintRocket(node.querySelector('canvas'),weapon)
  }
 }
@@ -1758,21 +2230,21 @@ function precipitation(){
 }
 function updateForecast(){
  const [a,b]=forecast();
- $('wxRead').textContent=wxMode?'FIXED  /  '+wxNames[wxMode]:wxNames[a]+(a!==b?'  >  '+wxNames[b]+'  '+(20-floor(wxClock%20))+'S':'  /  STEADY');
+ $('wxRead').textContent=tr(wxMode?'FIXED  /  '+wxNames[wxMode]:tr(wxNames[a])+(a!==b?(isCN?' → ':'  >  ')+tr(wxNames[b])+'  '+(20-floor(wxClock%20))+(isCN?'秒':'S'):'  /  STEADY'));
  $('wxProgress').style.width=wxMode?'100%':((wxClock%20)*5)+'%'
 }
 function showWorldButton(){
- $('zone').textContent=regions[regionId].tag+' / '+wxNames[wxMode];
- $('openAtlas').setAttribute('aria-label','Map and weather: '+regions[regionId].name+' / '+skyNames[lightId]+' / '+wxNames[wxMode]);
+ $('zone').textContent=tr(regions[regionId].tag+' / '+wxNames[wxMode]);
+ $('openAtlas').setAttribute('aria-label',tr('Map and weather:')+' '+tr(regions[regionId].name)+' / '+tr(skyNames[lightId])+' / '+tr(wxNames[wxMode]));
  const g=$('zoneArt').getContext('2d');g.imageSmoothingEnabled=false;
  g.drawImage(regions[regionId].art,0,0,61,36);
- $('route').setAttribute('aria-label','Flight plan • '+regions[regionId].name)
+ $('route').setAttribute('aria-label',tr('Flight plan')+' • '+tr(regions[regionId].name))
 }
 function refreshAtlas(){
  const r=regions[regionId];
  $('atlas').style.setProperty('--place',r.tone);
- $('placeTitle').textContent=r.name;
- $('placeInfo').textContent=sector===3?'Carrier runway required. Use 01–03 for other maps.':r.hint;
+ $('placeTitle').textContent=tr(r.name);
+ $('placeInfo').textContent=tr(sector===3?'Carrier runway required. Use 01–03 for other maps.':r.hint);
  for(const [id,n] of [['mapCards',regionId],['timeChoices',lightId],['wxChoices',wxMode]]){
   Array.from($(id).children).forEach((b,i)=>{
    b.setAttribute('aria-pressed',String(i===n));
@@ -1819,7 +2291,7 @@ function buildAtlas(){
     postcard(i,art);b.append(art);
     b.style.setProperty('--mark',regions[i].tone)
    }
-   const caption=document.createElement('span');caption.textContent=name;b.append(caption);
+   const caption=document.createElement('span');caption.textContent=tr(name);b.append(caption);
    b.onclick=()=>changeWorld(key,i);$(id).append(b)
   })
  }
@@ -1883,11 +2355,11 @@ function updateBrief(){
  let best=0;
  try{best=Number(localStorage.getItem(recordKey()))||0}catch{}
  const item=tour();
- $('record').textContent='V10.0   /   '+(best?'BEST '+best:'PATROL');
- $('opName').textContent='OP. 0'+(sector+1)+'  /  '+item.sector;
- $('opTime').textContent=(best&&innerWidth<=550?'BEST '+best:missionClock(item.seconds)+(sector===2?' +7S':'  /  SOLO'));
- $('briefText').textContent=item.text;$('practice').hidden=sector!==3;
- $('heroLogo').setAttribute('aria-label','Patrol • '+item.name);
+ $('record').textContent=tr('V10.0   /   '+(best?'BEST '+best:'PATROL'));
+ $('opName').textContent=tr('OP. 0'+(sector+1)+'  /  '+item.sector);
+ $('opTime').textContent=tr((best&&innerWidth<=550?'BEST '+best:missionClock(item.seconds)+(sector===2?' +7S':'  /  SOLO')));
+ $('briefText').textContent=tr(item.text);$('practice').hidden=sector!==3;
+ $('heroLogo').setAttribute('aria-label','Patrol • '+tr(item.name));
  $('brief').style.setProperty('--op',item.accent);
  tours.forEach((o,i)=>{
   const btn=$('op'+i);
@@ -1933,7 +2405,8 @@ function paintPlan(){
    box(x-1,y-1,3,3,c,g)
   }
   const a=(sector===3?['CV 08','CAP','FLEET','HOME']:sector===1?['ATLAS','PASS','RIDGE','HOME']:sector===2?['LARK','ICE','ECHO','TWINS']:['LARK','01 / 3','02 / 2','EMBER'])[i],l=a.length*2+3,q=i===1?y-17:y+9;
-  box(x-l,q,2*l+1,9,'#0d1b30',g);label(a,x,q+2,c,1,g)
+  if(isCN&&tr(a)!==a)cnBadge(g,tr(a),x,q+4,c,13,10);else{box(x-l,q,2*l+1,9,'#0d1b30',g);label(a,x,q+2,c,1,g)
+  }
  });
  for(let s of [-1,1])for(let t of [-1,1]){
   const x=s>0?w-2:1,y=t>0?h-2:1;
@@ -1941,8 +2414,10 @@ function paintPlan(){
  }
  const logo=$('heroLogo').getContext('2d');
  logo.clearRect(0,0,184,51);logo.drawImage($('logo'),0,0,184,37,0,0,184,37);
+ if(isCN){box(58,37,68,14,'#201933',logo);cnDraw(logo,tr(tour().name),92,44,sector?tour().accent:'#ffebaf',12,86)}else{
  for(let k=-1;k<=1;k++)for(let j=-1;j<=2;j++)label(tour().name,92+k,39+j,'#201933',2,logo,3);
  label(tour().name,92,39,sector?tour().accent:'#ffebaf',2,logo,3);
+ }
  for(let j=0;j<3;j++)for(let s of [-1,1])box(s<0?12+j*4:145,39+3*j,28-j*4,2,['#fff5cd','#ffc178','#ff7350'][j],logo);
  const wing=$('insignia').getContext('2d');
  for(let s of [-1,1])for(let j=0;j<3;j++)for(let n=0;n<3;n++)line(14+s*(13-j*3),3+j*4+n,14+2*s,7+j*4+n,j===2?'#ff8558':'#ffecb5',wing);
@@ -1998,7 +2473,7 @@ function newMission(training=false){
   friend.name='ATLAS';friend.hp=100;friend.p=innerWidth<innerHeight*.85?at(P,axes,-77,44,272):at(P,axes,-115,9,226);sortie.anchor=friend.p.slice()
  }
  $('objective').hidden=!sector;$('objective').textContent='';
- $('pilotJet').textContent=tour().name+'   /   '+airframe.code;
+ $('pilotJet').textContent=tr(tour().name+'   /   '+airframe.code);
  if(sector===3)embark(training===true);else deployWave(0);
  beep(615,.18)
 }
@@ -2007,8 +2482,8 @@ function saveFree(){
 }
 function radio(who,message,duration=3.1){
  if(!sortie||duel.complete)return;
- $('actor').textContent=who;$('actor').style.color=who==='EMBER'?'#ff906a':who==='LARK 2'?'#90ebff':'#a1ffcf';
- $('words').textContent=message;$('radio').hidden=false;sortie.radioOff=time+duration;
+ $('actor').textContent=tr(who);$('actor').style.color=who==='EMBER'?'#ff906a':who==='LARK 2'?'#90ebff':'#a1ffcf';
+ $('words').textContent=tr(message);$('radio').hidden=false;sortie.radioOff=time+duration;
  beep(who==='EMBER'?328:830,.065)
 }
 function deployWave(n){
@@ -2150,7 +2625,7 @@ function missionClock(s){
 }
 function refreshOps(){
  const m=sortie,q=ops[m.stage];
- $('stageNo').textContent='0'+(m.stage+1)+' '+q.title;
+ $('stageNo').textContent='0'+(m.stage+1)+' '+tr(q.title);
  $('kills').textContent=m.cleared+'/'+q.names.length;
  $('hpNumber').textContent=duel.life;
  $('points').textContent=String(m.score).padStart(5,'0');
@@ -2232,10 +2707,10 @@ function atlasModel(a){
 function showObjective(){
  const m=sortie,e=$('objective'),r=m.raider;
  if(!sector||duel.complete||!m.ally)return;
- if(sector===3){e.textContent='CV 08  /  '+(m.returning?'RETURNING':'MERIDIAN');e.style.color=tour().accent;return}
+ if(sector===3){e.textContent=tr('CV 08  /  '+(m.returning?'RETURNING':'MERIDIAN'));e.style.color=tour().accent;return}
  const left=sector===1?Math.ceil(m.runAt-time):0;
- const caption=sector===1?'ATLAS '+m.ally.hp+'%   /   '+(m.transition?'SAFE':r&&!r.dead?r.name+' '+(left>0?left+'S':'ARMED'):'CLEAR'):
-  'TIME BANK  +'+duel.points*7+'S   /   '+(ops[m.stage].names.length-m.cleared)+' LEFT';
+ const caption=tr(sector===1?'ATLAS '+m.ally.hp+'%   /   '+(m.transition?'SAFE':r&&!r.dead?r.name+' '+(left>0?left+'S':'ARMED'):(isCN?'安全':'CLEAR')):
+  'TIME BANK  +'+duel.points*7+'S   /   '+(ops[m.stage].names.length-m.cleared)+' LEFT');
  if(caption!==e.textContent){e.textContent=caption;e.style.color=sector===1&&left<=3&&!m.transition?'#ff975d':tour().accent}
 }
 
@@ -2387,7 +2862,7 @@ function tickHUD(){
  if(ms!==m.ms){$('clock').textContent=m.ms=ms;$('clock').style.color=m.end-time<=30?'#ff745d':'#ffefbf'}
  const f=max(0,Math.ceil(m.flareAt-time));
  if(m.f!==f){
-  m.f=f;$('counter').innerHTML='<kbd>C</kbd>'+(f?'FLR '+f:'Flares');$('counter').classList.toggle('ready',!f)
+  m.f=f;$('counter').innerHTML='<kbd>C</kbd>'+tr(f?'FLR '+f:'Flares');$('counter').classList.toggle('ready',!f)
  }
  $('track').classList.toggle('held',activeTrack);
  $('missionGun').classList.toggle('held',spaceHeld||touchGun)
@@ -2399,6 +2874,7 @@ function hudText(str,x,y,c=hudSea,s=1){
  label(str,x+1,y+1,hudInk,s);label(str,x,y,c,s)
 }
 function hudTag(str,x,y,c=hudSea){
+ if(isCN&&typeof str==='string'&&/[A-Z]{2}/.test(str)){const msg=tr(str);if(msg!==str){cnBadge(ctx,msg,x,y+2,c,min(floor(DW*.48),5+Math.ceil(msg.replace(/[\u4e00-\u9fff]/g,'XX').length*3.15)));return}}
  const size=str.length*2+3;box(x-size,y-2,size*2+1,9,'#11192eeb');label(str,x,y,c)
 }
 function displayRadar(x,y,r){
@@ -2473,7 +2949,7 @@ function flightOverlay(){
   box(l,t,w,1,hudSea);
   const mid=l+w*.5;
   const r=m.target,aim=r&&!r.dead;
-  label(aim?r.name:'CLEAR',mid,t+5,aim?hudGold:hudSea);
+  if(isCN&&!aim)cnDraw(ctx,'无目标',mid,t+7,hudSea,10,46);else label(aim?r.name:'CLEAR',mid,t+5,aim?hudGold:hudSea);
   box(l+6,t+14,w-12,2,'#60445a');
   if(aim)box(l+6,t+14,(w-12)*r.hp/r.maxHP,2,hudHot);
   const count=remaining();
@@ -2483,8 +2959,13 @@ function flightOverlay(){
    box(X,t+20,3,8,'#575064');
    let rise=round(8*clamp(1-rails[i]/refill[i]));box(X,t+28-rise,3,rise,rails[i]>0?'#d1835a':fit().bins?railWeapon(i).color:hudGold)
   }
+  if(isCN){
+   cnDraw(ctx,m.f?'干扰弹 '+m.f+' 秒':'干扰弹就绪',mid,t+36,m.f?'#ffc285':hudSea,10,w-4);
+   if(!phone)cnDraw(ctx,pursuit()?'自动追击':'手动飞行',mid,t+48,pursuit()?hudSea:'#b1c7d3',10,w-4)
+  }else{
   label('FLR '+(m.f?String(m.f)+' SEC':'READY'),mid,t+33,m.f?'#ffc285':hudSea);
   if(!phone)label(pursuit()?'PURSUIT':'MANUAL',mid,t+44,pursuit()?hudSea:'#b1c7d3')
+  }
  }
  const a=m.ally;
  let [x,y,z]=projectGamePoint(a.p);
@@ -2564,7 +3045,7 @@ function clearSky(){
 function say(text,seconds=1.25){
  if(!duel)return;
  duel.until=time+seconds;
- $('notice').textContent=text;$('notice').hidden=false
+ $('notice').textContent=tr(text);$('notice').hidden=false
 }
 function scoreHUD(){
  const b=duel;
@@ -2591,7 +3072,7 @@ function resetPilot(first){
  b.dodgeUntil=0;b.redFlash=0;b.rivals.length=0;
  P=[0,646,0];yaw=.67;pitch=0;speed=146;axes=basis(yaw,pitch,bank);clearance=P[1]-terrain(P);
  sweepAngle=0;mode=first?1:oldView;blend=1;views=[+(mode===0),+(mode===1),+(mode===2)];source=views.slice();
- $('viewName').textContent=['Top','Chase','Cockpit'][mode];
+ $('viewName').textContent=tr(['Top','Chase','Cockpit'][mode]);
  manual=true;intro=0;document.body.classList.add('live');
  if(sortie)return;
  Object.assign(b,{stage:0,incoming:[],sparks:[],threatAt:time+5,alertAt:0,flareAt:0,safe:0,flareMsg:0,dodged:0});
@@ -2626,22 +3107,22 @@ function resultScreen(){
  if(soundOn)master.gain.setTargetAtTime(.15,audio.currentTime,.2);
  $('debrief').hidden=!sortie;
  $('nextOp').hidden=!(sortie?.victory&&sector<tours.length-1);
- $('resultTag').textContent=sortie?'OP. 0'+(sector+1)+'   /   '+tour().name:'PATROL   /   AIR BATTLE';
- $('again').textContent=sortie?'REPLAY  R':'REMATCH  R';
- $('exitMatch').textContent=sortie?'BRIEFING':'ARCADE';
+ $('resultTag').textContent=tr(sortie?'OP. 0'+(sector+1)+'   /   '+tour().name:'PATROL   /   AIR BATTLE');
+ $('again').textContent=tr(sortie?'REPLAY  R':'REMATCH  R');
+ $('exitMatch').textContent=tr(sortie?'BRIEFING':'ARCADE');
  if(sortie){
   const m=sortie;
-  $('outcome').textContent=m.victory?'MISSION CLEAR':'MISSION FAILED';
-  $('resultScore').textContent=(m.victory?'RANK  '+m.rank+'   /   ':'')+'SCORE  '+m.score;
-  $('debrief').textContent=m.reason+'   /   '+b.points+' OF '+ops.reduce((n,q)=>n+q.names.length,0)+' DOWN\n'+missionClock(m.duration)+'  FLIGHT    '+m.hp+' HP    '+m.shots+' MSL'+(sector===1?'\nATLAS  '+m.ally.hp+'%':sector===2?'\nTIME EARNED  +'+b.points*7+'S':'')+(m.record?'\nNEW PERSONAL BEST':'');
+  $('outcome').textContent=tr(m.victory?'MISSION CLEAR':'MISSION FAILED');
+  $('resultScore').textContent=tr((m.victory?'RANK  '+m.rank+'   /   ':'')+'SCORE  '+m.score);
+  $('debrief').textContent=isCN?tr(m.reason)+'  /  击落 '+b.points+' / '+ops.reduce((n,q)=>n+q.names.length,0)+' 架\n飞行 '+missionClock(m.duration)+'    耐久 '+m.hp+'    导弹 '+m.shots+' 枚'+(sector===1?'\nATLAS 耐久 '+m.ally.hp+'%':sector===2?'\n累计加时 +'+b.points*7+' 秒':'')+(m.record?'\n刷新个人纪录':''):m.reason+'   /   '+b.points+' OF '+ops.reduce((n,q)=>n+q.names.length,0)+' DOWN\n'+missionClock(m.duration)+'  FLIGHT    '+m.hp+' HP    '+m.shots+' MSL'+(sector===1?'\nATLAS  '+m.ally.hp+'%':sector===2?'\nTIME EARNED  +'+b.points*7+'S':'')+(m.record?'\nNEW PERSONAL BEST':'');
   if(sector===3&&m.landed){
-   $('outcome').textContent=m.training?'LANDING CLEAR':'MISSION CLEAR';
-   $('debrief').textContent='CV 08   /   WIRE '+m.wire+'   /   '+m.offset.toFixed(1)+' M OFFSET\n'+(m.assisted?'ASSISTED':'MANUAL')+'    '+m.passes+' PASS'+(m.passes===1?'':'ES')+'    +'+m.landingScore+' PTS'+(m.record?'\nNEW PERSONAL BEST':'')
+   $('outcome').textContent=tr(m.training?'LANDING CLEAR':'MISSION CLEAR');
+   $('debrief').textContent=isCN?'CV 08  /  '+m.wire+' 号索  /  偏差 '+m.offset.toFixed(1)+' 米\n'+(m.assisted?'辅助':'手动')+'着舰    进近 '+m.passes+' 次    +'+m.landingScore+' 分'+(m.record?'\n刷新个人纪录':''):'CV 08   /   WIRE '+m.wire+'   /   '+m.offset.toFixed(1)+' M OFFSET\n'+(m.assisted?'ASSISTED':'MANUAL')+'    '+m.passes+' PASS'+(m.passes===1?'':'ES')+'    +'+m.landingScore+' PTS'+(m.record?'\nNEW PERSONAL BEST':'')
   }
   $('radio').hidden=true;$('finish').hidden=false;return
  }
- $('outcome').textContent=b.points>=WIN?'VICTORY':'DEFEAT';
- $('resultScore').textContent='YOU  '+b.points+'  /  '+b.losses+'  CPU';
+ $('outcome').textContent=tr(b.points>=WIN?'VICTORY':'DEFEAT');
+ $('resultScore').textContent=tr('YOU  '+b.points+'  /  '+b.losses+'  CPU');
  $('notice').hidden=true;$('finish').hidden=false
 }
 function piloting(){return !(link.active&&link.delay>0)&&!briefing&&!paused&&(!duel||!duel.down&&!duel.complete)}
@@ -2987,9 +3468,10 @@ function battleHUD(){
     mark(u,y-4,u+4,y,'#ff8548');mark(u,y+4,u+4,y,'#ff8548')
    }
    if(sortie&&inside&&abs(abs(x-mid)-113)<35&&abs(base-cy)<26)base=y+h+9;
-   if(!drawn.some(p=>abs(x-p[0])<31&&abs(base-p[1])<9)){
+   if(!drawn.some(p=>abs(x-p[0])<31&&abs(base-p[1])<(isCN?15:9))){
     let tw=max(12,title.length*2+2);
-    box(x-tw,base-2,tw*2+1,9,'#141d2eee');label(title,x,base,near?gold:cream);
+    if(isCN&&title!==r.name){const caption=(title.includes(' / ')?r.name+' / ':'')+tr(title.split(' / ').pop());tw=min(58,4+Math.ceil(caption.replace(/[\u4e00-\u9fff]/g,'XX').length*3));cnBadge(ctx,caption,x,base-1,near?gold:cream,tw,10)}else{box(x-tw,base-2,tw*2+1,9,'#141d2eee');label(title,x,base,near?gold:cream);
+    }
     box(x-tw,base+7,2*tw+1,3,dark);box(x-tw+1,base+8,max(1,r.hp/(r.maxHP||100)*(2*tw-1)),1,ink);
     drawn.push([x,base])
    }
@@ -3021,7 +3503,7 @@ function battleHUD(){
   const s=time<b.dodgeUntil?'EVADE':'SHIELD';
   const p=projectGamePoint(P);
   let x=inside?mid:p[0],y=inside?cy+46:p[1]+(top?25:38);
-  plot(s,x,y,'#99ffe4')
+  if(isCN)cnBadge(ctx,tr(s),x,y+2,'#99ffe4',19,10);else plot(s,x,y,'#99ffe4')
  }
 }
 $('battle').onclick=()=>{if(!duel||sortie)beginMatch();else focusFlight()};
@@ -3079,7 +3561,7 @@ function switchView(){
  releaseOrbit();cinema.shot=null;
  takeControl();source=views.slice();mode=(mode+1)%3;blend=0;
  if(mode===0){controlX=sin(yaw)*.22*H/W;controlY=-cos(yaw)*.22}else{controlX=controlY=0}
- $('viewName').textContent=['Top','Chase','Cockpit'][mode];
+ $('viewName').textContent=tr(['Top','Chase','Cockpit'][mode]);
  beep(580,.08)
 }
 function barrel(){
@@ -3319,8 +3801,9 @@ function cineHUD(){
  const band=clamp(round(DH*.071),14,26);
  box(0,0,DW,band,ink);box(0,DH-band,DW,band,ink);
  box(7,round(band/2)-2,4,5,tint);
- label(title,16+title.length*2,round(band/2)-2,tint);
+ if(isCN){cnDraw(ctx,(isEnd?'决胜击落 · '+t.name:'导弹视角 · '+shot.weapon.name),15,band/2,tint,11,DW*.56-18,'left');cnDraw(ctx,tr(detail),DW-8,band/2,'#fff4d0',11,DW*.4,'right')}else{label(title,16+title.length*2,round(band/2)-2,tint);
  label(detail,DW-9-detail.length*2,round(band/2)-2,'#fff4d0');
+ }
  for(const a of [-1,1])for(const b of [-1,1]){
   const x=cx+a*min(round(DW*.41),round(DH*.54)),y=cy+b*round(DH*.32);
   box(x-(a>0?10:0),y,11,1,tint);box(x,y-(b>0?9:0),1,10,tint)
@@ -3332,7 +3815,7 @@ function cineHUD(){
    for(let j of [-1,1])for(let k of [-1,1])hudLine(x+12*j,y,x,y+k*12,hudGold)
   }
  }
- if(isEnd)label('PATROL   /   '+(sortie?tour().name:'AIR BATTLE'),cx,DH-round(band/2)-2,'#bab3bc')
+ if(isEnd&&isCN)cnDraw(ctx,'PATROL  /  '+tr(sortie?tour().name:'AIR BATTLE'),cx,DH-band/2,'#bab3bc',11,DW-10);else if(isEnd)label('PATROL   /   '+(sortie?tour().name:'AIR BATTLE'),cx,DH-round(band/2)-2,'#bab3bc')
 }
 function alertOverlay(){
  if(!piloting())return;
@@ -3341,7 +3824,7 @@ function alertOverlay(){
  if(!sortie){
   const caption=m.flareAt>time?'FLARE '+Math.ceil(m.flareAt-time):'FLARES';
   if($('arenaFlare').dataset.caption!==caption){
-   $('arenaFlare').dataset.caption=caption;$('arenaFlare').firstChild.nodeValue=caption+' '
+   $('arenaFlare').dataset.caption=caption;$('arenaFlare').firstChild.nodeValue=tr(caption)+' '
   }
  }
  if(!b){
@@ -3353,10 +3836,10 @@ function alertOverlay(){
  const hour=(round(rel*6/PI)+12)%12||12,d=round(hypot(...v));
  const a=cinema.kind?rel:wrap(bearing-heading),dx=sin(a),dy=-cos(a);
  const peak=!reducedMotion.matches&&sin(time*11)>.05,ink=peak?'#ffac71':'#ff614a';
- const msg='MSL  '+hour+'H  '+d+' M  /  '+(m.flareAt>time?'ROLL':matchMedia('(pointer:coarse)').matches?'FLARES':'C FLARES');
- const y=cy-round(DH*(pit?.175:.21)),w=msg.length*2+6;
+ const msg=isCN?'导弹 '+hour+' 点钟 '+d+'米 / '+(m.flareAt>time?'翻滚':matchMedia('(pointer:coarse)').matches?'干扰弹':'C 干扰弹'):'MSL  '+hour+'H  '+d+' M  /  '+(m.flareAt>time?'ROLL':matchMedia('(pointer:coarse)').matches?'FLARES':'C FLARES');
+ const y=cy-round(DH*(pit?.175:.21)),w=isCN?min(cx-3,80):msg.length*2+6;
  box(cx-w,y-5,w*2+1,14,peak?'#ac2830':'#571835');box(cx-w,y-5,w*2+1,1,ink);box(cx-w,y+8,w*2+1,1,ink);
- label(msg,cx,y,'#fff6d7');
+ if(isCN)cnDraw(ctx,msg,cx,y+2,"#fff6d7",11,w*2-4);else label(msg,cx,y,'#fff6d7');
  const reach=min((cx-9)/(abs(dx)+.001),(cy-9)/(abs(dy)+.001));
  for(const radius of [min(cy*.26,cx*.36),reach]){
   const x=cx+dx*radius,y=cy+dy*radius;
@@ -3375,9 +3858,9 @@ function setDeckMode(phase){
  document.body.classList.toggle('deckPhase',!!phase);
  $('guideBar').hidden=!phase;
  $('landAid').hidden=phase!=='approach';
- $('guideHint').textContent=phase==='approach'?'A / D  STEER':phase==='launch'?'CATAPULT  01':phase==='trap'?'HOOK ON':phase==='flare'?'TOUCHDOWN':'GO AROUND';
+ $('guideHint').textContent=tr(phase==='approach'?'A / D  STEER':phase==='launch'?'CATAPULT  01':phase==='trap'?'HOOK ON':phase==='flare'?'TOUCHDOWN':'GO AROUND');
  if(phase){
-  $('stageNo').textContent=phase==='launch'?'LAUNCH':phase==='approach'?'FINAL':phase==='trap'?'TRAPPED':'WAVE OFF';
+  $('stageNo').textContent=tr(phase==='launch'?'LAUNCH':phase==='approach'?'FINAL':phase==='trap'?'TRAPPED':'WAVE OFF');
   $('kills').textContent='CV 08'
  }
 }
@@ -3448,7 +3931,7 @@ function deckStep(dt){
   if(f>=1){
    m.landed=true;setDeckMode('trap');noiseBurst(.42,.69,168);beep(493,.13);
    m.landingScore=max(250,round(1400-m.offset*50-(m.assisted?360:0)-(m.passes-1)*170));
-   m.score+=m.landingScore;scoreHUD();$('stageNo').textContent='TRAPPED';$('kills').textContent='CV 08';
+   m.score+=m.landingScore;scoreHUD();$('stageNo').textContent=tr('TRAPPED');$('kills').textContent='CV 08';
    radio('MERIDIAN','Wire '+m.wire+'. Welcome home.',1.9)
   }
  }else if(m.deck==='wave'){
@@ -3478,7 +3961,7 @@ function deckHUD(){
  const active=m.deck==='approach',assist=tracking||keys.has('track'),x=P[0],ok=abs(x)<=12;
  $('landAid').classList.toggle('on',assist);
  $('clock').textContent=missionClock(m.end-time);$('clock').style.color='#ffe5af';
- $('objective').textContent=m.deck==='launch'?'CAT 01  /  '+round(speed*1.944)+' KTS':m.landed?'WIRE '+m.wire+'   /   +'+m.landingScore+' PTS':'PASS '+m.passes+'  /  '+round(speed*1.944)+' KTS';
+ $('objective').textContent=tr(m.deck==='launch'?'CAT 01  /  '+round(speed*1.944)+' KTS':m.landed?'WIRE '+m.wire+'   /   +'+m.landingScore+' PTS':'PASS '+m.passes+'  /  '+round(speed*1.944)+' KTS');
  $('objective').style.color=tour().accent;
  if(m.deck==='launch'){
   if(t<2.55)hudTag(t<1.5?'LAUNCH  '+Math.ceil((1.5-t)*2):'CATAPULT',cx,cy-28,hudGold);
@@ -3491,11 +3974,11 @@ function deckHUD(){
  const g=round(min(55,DW*.25)),y=cy-(pit?27:round(DH*.156)),u=round(cx+clamp(x/42,-1,1)*g);
  const tint=ok?hudSea:hudGold;
  box(cx-g-8,y-16,g*2+16,32,'#0e1d35ea');
- label(round(max(0,-124-P[2]))+' M   /   '+(assist?'ASSIST':ok?'ON LINE':x>0?'MOVE LEFT':'MOVE RIGHT'),cx,y-12,tint);
+ if(isCN)cnDraw(ctx,round(max(0,-124-P[2]))+' 米 / '+(assist?'辅助':ok?'已对正':x>0?'向左修正':'向右修正'),cx,y-10,tint,10,g*2+8);else label(round(max(0,-124-P[2]))+' M   /   '+(assist?'ASSIST':ok?'ON LINE':x>0?'MOVE LEFT':'MOVE RIGHT'),cx,y-12,tint);
  box(cx-g,y,g*2,1,'#8896af');box(cx-g*.285,y-1,g*.57,3,'#4da58f');
  for(let i=-4;i<=4;i++)box(cx+round(i*g/4),y-2,1,5,i?'#a3aeca':'#ffffff');
  for(let i of [-1,1])for(let j of [-1,1])line(u+i*5,y,u,y+j*5,tint);
- label((x<0?'L ':'R ')+abs(x).toFixed(1)+' M   /   GEAR DOWN',cx,y+7,'#fff2cb')
+ if(isCN)cnDraw(ctx,(x<0?'左偏 ':'右偏 ')+abs(x).toFixed(1)+' 米 / 起落架放下',cx,y+10,'#fff2cb',10,g*2+10);else label((x<0?'L ':'R ')+abs(x).toFixed(1)+' M   /   GEAR DOWN',cx,y+7,'#fff2cb')
 }
 function undercarriage(){
  const m=sortie;
@@ -4347,8 +4830,10 @@ function title(){
   box(12+k*4,40+k*3,25-k*4,2,dark,g);box(12+k*4,39+k*3,25-k*4,2,k===2?'#ff7946':'#ffe6ab',g);
   box(143,40+k*3,25-k*4,2,dark,g);box(143,39+k*3,25-k*4,2,k===2?'#ff7946':'#ffe6ab',g)
  }
+ if(isCN){box(56,36,68,15,dark,g);cnDraw(g,'自由飞行',90,43,'#ffeabb',12,85)}else{
  for(let i=-1;i<=1;i++)for(let j=-1;j<=2;j++)label('FREE FLIGHT',90+i,38+j,dark,2,g,3);
  label('FREE FLIGHT',90,38,'#ffeabb',2,g,3)
+ }
 }
 title();
 function icon(c,rows){
@@ -4366,7 +4851,7 @@ function speaker(on){
  let g=c.getContext('2d');
  if(on){for(let [x,y,h] of [[10,4,5],[12,3,7],[14,1,11]])box(x,y,1,h,'#ffbe74',g)}
  else{line(11,4,15,8,'#ff9363',g);line(11,8,15,4,'#ff9363',g)}
- $('sound').querySelector('span').textContent=on?'SOUND ON':'SOUND OFF';
+ $('sound').querySelector('span').textContent=tr(on?'SOUND ON':'SOUND OFF');
  $('sound').setAttribute('aria-pressed',String(on))
 }
 speaker(false);
@@ -4515,7 +5000,7 @@ function cockpit(){
  txt('R '+agl,cx+sep,cy+16);
  txt(weapon.name+' '+remaining(),cx-sep,cy+29,fireLight>0?orange:weapon.color);
  if(spaceHeld||touchGun||time<flashUntil)txt('GUN',cx+sep,cy+42,orange);
- if(warn&&time%1<.76)txt(avoid?'PULL UP':'LOW',cx,cy+31,'#ffbd6d',2);
+ if(warn&&time%1<.76)isCN?cnBadge(ctx,avoid?'立即拉起':'低空',cx,cy+36,'#ffbd6d',27,12):txt(avoid?'PULL UP':'LOW',cx,cy+31,'#ffbd6d',2);
  if(thrust>.53)txt('AB',cx+sep,cy+29,orange);
  // The dashboard uses fixed-pixel controls. The central instrument cluster stays in frame on phones.
  ctx.save();ctx.translate(cx,y0);
@@ -4637,7 +5122,7 @@ function noiseBurst(d,pitchGain,hz){
 $('sound').onclick=e=>{
  focusFlight();
  try{if(!audio)audioInit();audio.resume();soundOn=!soundOn;master.gain.setTargetAtTime(soundOn ? ((paused||duel?.complete) ? .1 : .68) : 0,audio.currentTime,.035);speaker(soundOn);beep(760,.13)}
- catch{$('sound').querySelector('span').textContent='NO AUDIO'}
+ catch{$('sound').querySelector('span').textContent=tr('NO AUDIO')}
 };
 function active(){return !!ground&&!!fb&&!document.body.classList.contains('loading')}
 function focusFlight(){
@@ -4846,14 +5331,14 @@ function boot(){
     progress[data.kind?data.kind-1:0]=data.progress;
     const done=progress[0]*.52+.16*(progress[1]+progress[2]+progress[3]);
     $('bar').style.width=round(4+done*91)+'%';
-    $('phase').textContent=done>.72?'BAKING SUNLIGHT':done>.33?'SURVEYING RIDGES':'CHARTING SECTORS';return
+    $('phase').textContent=tr(done>.72?'BAKING SUNLIGHT':done>.33?'SURVEYING RIDGES':'CHARTING SECTORS');return
    }
    if(data.rg)cloudData=data.rg;
    else{const id=data.kind?data.kind-1:0;maps[id]=data;progress[id]=1}
    if(!--pending[i])worker.terminate();
    if(++ready===5){
     URL.revokeObjectURL(url);
-    $('phase').textContent='WARMING ENGINES';$('bar').style.width='100%';
+    $('phase').textContent=tr('WARMING ENGINES');$('bar').style.width='100%';
     try{
      initGL(cloudData);cloudData=null;magazine();setWorld(presets[sector]);
      paintPlan();showBrief();flyby(0);draw();document.body.classList.remove('loading');startFlight();netInvite()
@@ -4935,19 +5420,19 @@ function drawCode(jet,c=$('typeArt')){
  }
 }
 function updateBadge(){
- const j=fleet[equipped],name=j.code+'  '+j.name;
+ const j=fleet[equipped],name=j.code+'  '+tr(j.name);
  $('briefJet').textContent=$('currentJet').textContent=name;
  $('pilotJet').textContent='LARK 1   /   '+name;
  const canvas=$('openHangar').querySelector('canvas'),g=canvas.getContext('2d');
  g.clearRect(0,0,canvas.width,canvas.height);
  g.drawImage(j.icon,0,0);
- $('openHangar').setAttribute('aria-label','Hangar. Selected aircraft: '+name);
+ $('openHangar').setAttribute('aria-label',tr('Hangar. Selected aircraft:')+' '+name);
  for(let i=0;i<fleet.length;i++)fleet[i].button.classList.toggle('equipped',i===equipped)
 }
 function showFinish(i,play=true){
  draft.paint=i;
  repaint(airframe,i);articulate();
- $('finishName').textContent=finishes[i].name;
+ $('finishName').textContent=tr(finishes[i].name);
  const stock=finishes[0].chip.querySelector('i');
  stock.style.setProperty('--stripe',airframe.tone);
  stock.style.setProperty('--base',['#f9ecd5','#9bbacf','#3859ae','#778c9f','#ddd2c6','#9adeef','#746d9a'][preview]);
@@ -4961,12 +5446,12 @@ function previewJet(i,tone=true){
  const j=airframe=fleet[preview];
  draft={...j.fit};syncFit();
  for(const f of fleet)f.button.setAttribute('aria-pressed',String(f===j));
- $('airRole').textContent=j.role;
+ $('airRole').textContent=tr(j.role);
  $('airCount').textContent=String(preview+1).padStart(2,'0')+' / '+String(fleet.length).padStart(2,'0');
- $('airName').textContent=j.name;
- $('airNote').textContent=j.note;
+ $('airName').textContent=tr(j.name);
+ $('airNote').textContent=tr(j.note);
  showFinish(draft.paint,false);
- $('useJet').textContent='USE '+j.code;
+ $('useJet').textContent=tr('USE '+j.code);
  drawCode(j);
  const performanceData=[
   [clamp((j.maxSpeed-188)/153),round(j.maxSpeed*1.94384)+' KT'],
@@ -4986,7 +5471,7 @@ function setPose(n,snap=false){
  a.auto=a.view===0;
  [a.goalYaw,a.goalPitch]=[[.99,.65],[0,PI/2],[PI/2,0]][a.view];
  if(snap){a.yaw=a.goalYaw;a.pitch=a.goalPitch}
- $('viewPose').textContent=['TOP VIEW','SIDE VIEW','3D VIEW'][a.view];
+ $('viewPose').textContent=tr(['TOP VIEW','SIDE VIEW','3D VIEW'][a.view]);
  a.bounds=null
 }
 function inspectMotion(dt){
@@ -5059,7 +5544,7 @@ function hangarKey(e){
 function initializeHangar(){
  finishes.forEach((p,i)=>{
   const btn=p.chip=document.createElement('button'),[low,,lit,,,mark]=p.tones||[0x78778b,0,0xf4e7ca,0,0,0xeb433b];
-  btn.type='button';btn.title=p.name;btn.setAttribute('aria-label','Paint: '+p.name);
+  btn.type='button';btn.title=tr(p.name);btn.setAttribute('aria-label',tr('Paint:')+' '+tr(p.name));
   const hex=v=>'#'+v.toString(16).padStart(6,'0');
   btn.innerHTML='<i style="--base:'+hex(lit)+';--low:'+hex(low)+';--stripe:'+hex(mark)+'"></i>';
   btn.onclick=()=>showFinish(i);$('paints').appendChild(btn)
@@ -5068,7 +5553,7 @@ function initializeHangar(){
   const j=fleet[i],button=j.button=document.createElement('button');
   j.bounds=j.mesh.flatMap(group=>group.points);
   button.type='button';button.className='slot';
-  button.setAttribute('aria-label',j.code+' '+j.name);button.setAttribute('aria-keyshortcuts',String(i+1));
+  button.setAttribute('aria-label',j.code+' '+tr(j.name));button.setAttribute('aria-keyshortcuts',String(i+1));
   button.innerHTML='<small>'+(i+1)+'</small><canvas width="76" height="68" aria-hidden="true"></canvas><span class="type">'+j.code+'</span>';
   $('lineup').appendChild(button);
   j.icon=button.querySelector('canvas');renderSwatch(j,j.icon);
@@ -5084,7 +5569,7 @@ function initializeHangar(){
   e.preventDefault();if(e.isTrusted)stage.setPointerCapture(e.pointerId);
   a.hand=e.pointerId;a.px=e.clientX;a.py=e.clientY;
   a.y0=a.goalYaw=a.yaw;a.p0=a.goalPitch=a.pitch;
-  a.auto=false;a.view=0;$('viewPose').textContent='TOP VIEW';a.bounds=null
+  a.auto=false;a.view=0;$('viewPose').textContent=tr('TOP VIEW');a.bounds=null
  });
  stage.addEventListener('pointermove',e=>{
   if(!hangar||e.pointerId!==a.hand)return;
@@ -5197,25 +5682,25 @@ function previewRound(n,play=true){
  Array.from($('groups').children).forEach((b,i)=>{
   b.setAttribute('aria-pressed',String(i===editGroup));
   const a=rounds[plan[max(i-1,0)]];
-  b.querySelector('b').textContent=i?a.name:'FLEX';
+  b.querySelector('b').textContent=tr(i?a.name:'FLEX');
   b.style.setProperty('--bin',i?a.color:'#ffdc93')
  });
- $('groupHelp').textContent=!editGroup?'All four slots • E cycles all missiles':split?'Two pairs • E swaps pairs in flight':'Pick a different missile to split the pairs';
+ $('groupHelp').textContent=tr(!editGroup?'All four slots • E cycles all missiles':split?'Two pairs • E swaps pairs in flight':'Pick a different missile to split the pairs');
  $('rack').style.setProperty('--swatch',w.color);
  for(const item of rounds){
   item.card.setAttribute('aria-pressed',String(item===w));
   item.card.classList.toggle('equipped',plan.includes(rounds.indexOf(item)))
  }
- $('missileRole').textContent=w.role;
+ $('missileRole').textContent=isCN?({DART:'飞镖',FANG:'獠牙',LANCE:'长矛',SWARM:'蜂群'}[w.name]+' · '+tr(w.role)):w.role;
  $('rackNumber').textContent='0'+(inspected+1)+' / 04';
  drawCode({...w,code:w.name},$('callSign'));
- $('ammoNote').textContent=w.note;
- $('armRange').textContent=w.range+' M';
- $('armTime').textContent=w.acquire.toFixed(2)+' S';
+ $('ammoNote').textContent=tr(w.note);
+ $('armRange').textContent=w.range+(isCN?' 米':' M');
+ $('armTime').textContent=w.acquire.toFixed(2)+(isCN?' 秒':' S');
  $('armDamage').textContent=w.damage+(w.burst>1?(split?' × 2':' × 3'):'');
- $('armReload').textContent=w.rearm.toFixed(1)+' S';
- $('armUse').textContent=split?'EQUIP PAIRS':'EQUIP '+w.name;
- if(split&&w.burst>1)$('ammoNote').textContent='Up to two targets on this pair. Use ALL for a three-shot salvo.';
+ $('armReload').textContent=w.rearm.toFixed(1)+(isCN?' 秒':' S');
+ $('armUse').textContent=tr(split?'EQUIP PAIRS':'EQUIP '+w.name);
+ if(split&&w.burst>1)$('ammoNote').textContent=tr('Up to two targets on this pair. Use ALL for a three-shot salvo.');
  frameCell=-1;renderExhibit();if(play)beep(430+inspected*94,.075);
  focusFlight()
 }
@@ -5226,7 +5711,7 @@ function openRack(){
  const {bins,active:primary}=fit();
  plan=bins?bins.slice():[primary,primary];
  editGroup=bins?bins.indexOf(primary)+1:0;
- $('armTitle').textContent=airframe.code+' / LOADOUT';
+ $('armTitle').textContent=tr(airframe.code+' / LOADOUT');
  $('rack').hidden=false;previewRound(primary,false);
  beep(550,.093)
 }
@@ -5260,7 +5745,7 @@ function initializeRack(){
  rounds.forEach((w,i)=>{
   const el=w.card=document.createElement('button');
   el.type='button';el.className='round';
-  el.setAttribute('aria-label',w.name+' '+w.role);
+  el.setAttribute('aria-label',w.name+' '+tr(w.role));
   el.setAttribute('aria-keyshortcuts',String(i+1));
   el.innerHTML='<canvas width="180" height="48" aria-hidden="true"></canvas><small>'+(i+1)+'</small><span>'+w.name+'</span>';
   w.art=el.querySelector('canvas');paintRocket(w.art,w);
@@ -5283,20 +5768,20 @@ function netSend(t,data={}){
  const ws=link.socket;
  if(ws?.readyState===1&&ws.bufferedAmount<65536)ws.send(JSON.stringify({t,life:link.life,run:link.run,...data}))
 }
-function netStatus(s){$('netState').textContent=s}
+function netStatus(s){$('netState').textContent=tr(s)}
 function netPlan(plan){
  const c=$('netMap').querySelector('canvas'),g=c.getContext('2d');
  g.imageSmoothingEnabled=false;g.drawImage(regions[plan.region].art,0,0,c.width,c.height);
  const n=$('netMap').querySelector('span'),title=document.createElement('b');
- title.textContent=regions[plan.region].name;
- n.replaceChildren(title,document.createElement('br'),skyNames[plan.light]+'  /  '+wxNames[plan.wx])
+ title.textContent=tr(regions[plan.region].name);
+ n.replaceChildren(title,document.createElement('br'),tr(skyNames[plan.light])+'  /  '+tr(wxNames[plan.wx]))
 }
 function netOpen(invite=''){
  if(!briefing||hangar||atlasOpen||rackOpen)return;
  resetInput();$('brief').hidden=true;$('network').hidden=false;
- $('netTitle').textContent='FRIEND MATCH';$('netSetup').hidden=false;$('netLobby').hidden=true;
- $('netBack').textContent='BACK';$('netCode').value=invite;
- $('netGear').textContent=airframe.code+'  /  '+finishes[fit().paint].name+'  /  '+(fit().bins||[rounds.indexOf(weapon)]).map(i=>rounds[i].name).join(' + ');
+ $('netTitle').textContent=tr('FRIEND MATCH');$('netSetup').hidden=false;$('netLobby').hidden=true;
+ $('netBack').textContent=tr('BACK');$('netCode').value=invite;
+ $('netGear').textContent=tr(airframe.code+'  /  '+finishes[fit().paint].name+'  /  '+(fit().bins||[rounds.indexOf(weapon)]).map(i=>rounds[i].name).join(' + '));
  netPlan(presets[sector]);netStatus(invite?'Invitation loaded. Choose a callsign and join.':'Choose a jet and map in the main menu.');
  netBusy(false);beep(510,.06)
 }
@@ -5304,7 +5789,7 @@ function netBusy(state){for(const id of ['netCreate','netJoin','netName','netCod
 function netStop(){
  if(!link.active)return;
  link.active=false;link.trail.clear();document.body.classList.remove('airlink');
- $('netExit').hidden=$('netReadout').hidden=true;document.querySelector('#score .cpu').textContent='CPU';
+ $('netExit').hidden=$('netReadout').hidden=true;document.querySelector('#score .cpu').textContent=tr('CPU');
  leaveMatch();menu(true)
 }
 function netLeave(error=''){
@@ -5360,21 +5845,21 @@ function netLobby(){
  const m=link.room,owner=m.host===link.id,me=m.list.find(x=>x.id===link.id);
  $('brief').hidden=true;$('network').hidden=false;
  $('netSetup').hidden=true;$('netLobby').hidden=false;$('netLink').hidden=true;
- $('netTitle').textContent=m.result||'FLIGHT ROOM';$('netKey').textContent=link.code;
- $('netRules').textContent=(m.cap===2?'1 V 1':'FREE FOR ALL')+'   /   FIRST TO 5   /   05:00';
- $('netBack').textContent='LEAVE';netPlan(m.plan);
+ $('netTitle').textContent=tr(m.result||'FLIGHT ROOM');$('netKey').textContent=link.code;
+ $('netRules').textContent=tr((m.cap===2?'1 V 1':'FREE FOR ALL')+'   /   FIRST TO 5   /   05:00');
+ $('netBack').textContent=tr('LEAVE');netPlan(m.plan);
  setWorld(m.plan);
  const seats=$('netSeats');seats.replaceChildren();
  for(let i=1;i<=m.cap;i++){
   const p=m.list.find(x=>x.id===i),row=document.createElement('div');
   if(!p)row.className='empty';
-  const values=['0'+i,p?p.name+(i===link.id?' *':''):'OPEN',p?fleet[p.jet].code:'',!p?'–':!p.online?'AWAY':i===m.host?'HOST':p.ready?'READY':'WAIT'];
+  const values=['0'+i,p?p.name+(i===link.id?' *':''):'OPEN',p?fleet[p.jet].code:'',!p?'–':!p.online?'AWAY':i===m.host?'HOST':p.ready?(isCN?'已准备':'READY'):'WAIT'];
   if(p&&m.result)values[2]=p.score+' PTS';
-  ['i','span','em','strong'].forEach((tag,j)=>{const el=document.createElement(tag);el.textContent=values[j];row.append(el)});
+  ['i','span','em','strong'].forEach((tag,j)=>{const el=document.createElement(tag);el.textContent=j===1&&p?values[j]:tr(values[j]);row.append(el)});
   seats.append(row)
  }
  const can=m.list.length>=2&&m.list.every(x=>x.online&&(x.id===m.host||x.ready));
- $('netReady').textContent=owner?(m.result?'REMATCH':'START ROUND'):me.ready?'CANCEL READY':'READY';
+ $('netReady').textContent=tr(owner?(m.result?'REMATCH':'START ROUND'):me.ready?'CANCEL READY':'READY');
  $('netReady').disabled=owner&&!can;
  netStatus(owner?(can?'Squadron ready. Launch when ready.':m.list.length<2?'Share the invite or room code with a friend.':'Waiting for pilots to ready up.'):me.ready?'Ready. Waiting for launch.':'The host sets the map and weather.')
 }
@@ -5382,7 +5867,7 @@ function netLaunch(m){
  $('network').hidden=true;setWorld(m.plan);
  link.active=true;link.run=m.run;link.life=0;link.delay=3;link.trail.clear();link.sendAt=0;
  document.body.classList.add('airlink');$('netExit').hidden=$('netReadout').hidden=false;
- document.querySelector('#score .cpu').textContent='TOP';
+ document.querySelector('#score .cpu').textContent=tr('TOP');
  beginMatch();duel.rivals.length=0;duel.down=Infinity;
  say('FORMING UP',3);link.until=0;
 }
@@ -5484,7 +5969,7 @@ function netInit(){
   $('netTwo').setAttribute('aria-pressed',String(cap===2));$('netFour').setAttribute('aria-pressed',String(cap===4))
  };
  $('netCopy').onclick=async()=>{
-  const url=location.href.split('#')[0]+'#room='+link.code;
+  const invite=new URL(location.href);invite.searchParams.delete('lang');invite.hash='room='+link.code;const url=invite.href;
   try{await navigator.clipboard.writeText(url);netStatus('Invite copied. Send the link to your friend.')}
   catch{$('netLink').hidden=false;$('netLink').value=url;$('netLink').select();netStatus('Copy the selected link.')}
  };
