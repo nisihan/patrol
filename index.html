@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Patrol 9.0 • Changing Skies</title>
+<title>Patrol 10.0 • Airlink</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#211d38;--ivory:#fff2cb;--coral:#ff835c;--unit:clamp(1px,.16vw,3px)}
@@ -665,6 +665,59 @@ body.briefing:not(.loading) #screen canvas#deck{display:block!important}
  .choiceRow{margin:.36em 0 .74em}
 }
 @media(max-height:385px){#brief #openAtlas,#brief #openHangar,#brief #openRack{height:2.47em}#brief #briefText{display:none}#weatherPanel{padding:.65em 1em}}
+/* Airlink */
+#brief .altModes{grid-template-columns:repeat(3,1fr);gap:.42em}
+#brief .altModes:has(#practice:not([hidden])){grid-template-columns:1fr 1.18fr 1fr 1fr;gap:.26em}
+#brief .altModes:has(#practice:not([hidden])) kbd{display:none}
+#brief #openNet{background:#73f2d7;color:#112136;box-shadow:inset 0 -3px #218790}
+#brief #openNet:hover{background:#b6fff0}
+#network{position:absolute;z-index:12;inset:0;pointer-events:auto;overflow:auto;touch-action:pan-y;cursor:default;background:linear-gradient(90deg,#0b10275c,transparent 65%)}
+#netBox{position:relative;margin:0;width:min(37vw,63vh,510px);left:5vw;top:50%;transform:translateY(-50%);font-size:clamp(12px,min(1.13vw,2.02vh),17px);padding:1.4em;border-color:#7af2db;font-weight:bold}
+#netBox h2{margin:1.05em 0 .7em;color:#ffe293;font:1.34em/1.4 "Press Start 2P",monospace;text-shadow:0 3px #973e42}
+#netBox .twins{display:flex;gap:.56em;align-items:center;justify-content:space-between}
+#netBox small{font-size:.87em;color:#9ab4da;letter-spacing:.06em;display:block;margin:.93em 0 .48em}
+#netBox button,#netExit{padding:.8em;background:#2d3b57;box-shadow:inset 0 -3px #11162e;font-weight:bold}
+#netBox .netPrimary{background:#84eedb;color:#12203a;box-shadow:inset 0 -3px #20949c;width:100%;padding:1.04em .4em;margin-top:.96em;letter-spacing:.08em}
+#netBox button:hover:not(:disabled),#netBox button:focus-visible,#netBox input:focus{outline:2px solid #ffedbc;outline-offset:1px}
+#netBox button:disabled{opacity:.57;cursor:default}
+#netBox .capacity{flex:1}
+#netBox button[aria-pressed=true],#netBox #netJoin{background:#ffdc8a;color:#192039;box-shadow:inset 0 -3px #d17b45}
+#netBox input{background:#0c1529;color:#fff4cb;letter-spacing:.12em;font:bold max(16px,1em) "IBM Plex Mono",monospace;padding:.57em;border:1px solid #48617e;min-width:0;width:100%;user-select:text;touch-action:manipulation;text-transform:uppercase}
+#netBox input::placeholder{color:#9baacc}
+#netMap{display:flex;gap:1em;background:#24334c;margin:.85em 0;align-items:center;color:#a6f4ff;font-size:.95em;padding-right:.45em}
+#netMap canvas{image-rendering:pixelated;width:28%;display:block}
+#netMap span{line-height:1.6}
+#netMap b{color:#fff2d1}
+#netState{margin-top:1em;color:#adbfda;font-size:.93em;line-height:1.42;min-height:1.42em}
+#netBox #netKey{font:bold 1.57em monospace;letter-spacing:.18em;color:#97ffed;user-select:all}
+#netBox #netSeats>div{background:#222e48;display:grid;gap:.4em;grid-template-columns:1.5em 1.2fr 1fr auto;padding:.78em .62em;margin:.38em 0;align-items:center}
+#netSeats i{color:#ffc768;font-style:normal}
+#netSeats em{font:.88em monospace;color:#adc4df}
+#netSeats strong{color:#80f9e2;font-size:.88em}
+#netSeats .empty{color:#869aba}
+#netExit{color:#99ffeb;font-size:clamp(10px,1vw,14px);position:absolute;right:calc(max(3vw,env(safe-area-inset-right)) + 4.5em);top:max(4.5vh,env(safe-area-inset-top));z-index:7}
+body.airlink #modes{display:none}
+#netReadout{font-size:.84em;color:#9df8ec;margin-top:.54em;white-space:pre;line-height:1.5}
+@media(max-aspect-ratio:11/10){
+ #netBox{width:min(92vw,470px);margin:0 auto;left:0;top:auto;transform:none;font-size:clamp(12px,1.8vh,16px)}
+ #network:not([hidden]){display:flex;flex-direction:column;justify-content:safe end;padding:3.5vh 0}
+}
+@media(max-height:600px){
+ #netBox{font-size:11px;padding:1em;width:min(90vw,400px);top:auto;transform:none;margin:2vh auto;left:0}
+ #netBox h2{margin:.55em 0}
+ #netMap{margin:.46em 0}
+ #netMap canvas{max-height:3.7em}
+ #netBox small{margin:.58em 0 .24em}
+ #netBox button,#netBox .netPrimary{padding:.7em}
+ #netBox input{padding:.32em}
+ #netState{margin-top:.58em}
+ #netBox #netSeats>div{padding:.52em}
+}
+@media(max-width:460px){#netBox{padding:1em}#netExit{font-size:10px;top:2.6vh}#netReadout{font-size:8px}}
+#brief #openNet kbd{color:#122a39;border-color:#22516a}
+#netBox .capacity{align-self:stretch;font-size:.9em;padding:.84em .1em}
+@media(min-aspect-ratio:11/10) and (max-height:600px){#netBox{margin-left:4vw;width:min(48vw,420px)}}
+@media(max-aspect-ratio:11/10){#network #netBox{font-size:clamp(12px,min(3.4vw,1.55vh),16px)}}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Press+Start+2P&amp;display=swap" media="print" onload="this.media='all'">
 </head>
@@ -679,7 +732,7 @@ body.briefing:not(.loading) #screen canvas#deck{display:block!important}
 </div>
 <section id="score" class="plate" aria-label="Battle score">
  <div class="scoreline"><span class="you">YOU</span><b id="ours">0</b><span class="goal">FIRST TO 5</span><b id="theirs">0</b><span class="cpu">CPU</span></div>
- <div class="health"><span>HP</span><div class="meter"><div id="life"></div></div><span id="hpValue">100</span></div>
+ <div class="health"><span>HP</span><div class="meter"><div id="life"></div></div><span id="hpValue">100</span></div><div id="netReadout" hidden></div>
 </section>
 <div id="notice" class="plate" hidden role="status"></div>
 <section id="finish" hidden>
@@ -707,6 +760,30 @@ body.briefing:not(.loading) #screen canvas#deck{display:block!important}
 <button id="skipFinal" class="plate" type="button">SKIP</button>
 <button id="arenaFlare" class="plate" type="button">FLARES <kbd>C</kbd></button>
 <div id="touch"><button class="plate" id="view" title="Tap to switch, drag to look around">VIEW</button><button class="plate" id="roll">ROLL</button><button class="plate" id="boost">BOOST</button><button class="plate" id="cannon">CANNON</button><button class="plate" id="fire" aria-label="Missile">MSL</button></div>
+<section id="network" aria-label="Online air combat" hidden>
+ <div class="order" id="netBox">
+  <div class="twins"><span style="color:#93f4e2">PATROL &nbsp;10.0 &nbsp; / &nbsp; AIRLINK</span><button id="netBack">BACK</button></div>
+  <h2 id="netTitle">FRIEND MATCH</h2>
+  <div id="netMap"><canvas width="96" height="52"></canvas><span></span></div>
+  <div id="netSetup">
+   <label for="netName"><small>CALLSIGN &nbsp; / &nbsp; A–Z &nbsp; 0–9</small></label><input id="netName" autocomplete="off" maxlength="10" spellcheck="false">
+   <small id="netGear"></small>
+   <div class="twins"><button id="netTwo" class="capacity" aria-pressed="true">1 V 1</button><button id="netFour" class="capacity" aria-pressed="false">2–4 &nbsp; FREE FOR ALL</button></div>
+   <button class="netPrimary" id="netCreate">CREATE ROOM</button>
+   <label for="netCode"><small>OR JOIN A FRIEND</small></label>
+   <div class="twins"><input id="netCode" maxlength="6" autocomplete="off" spellcheck="false" placeholder="ROOM CODE"><button id="netJoin">JOIN</button></div>
+  </div>
+  <div id="netLobby" hidden>
+   <div class="twins"><span id="netKey"></span><button id="netCopy">COPY INVITE</button></div>
+   <input id="netLink" aria-label="Invite link" readonly hidden>
+   <small id="netRules"></small>
+   <div id="netSeats"></div>
+   <button class="netPrimary" id="netReady">READY</button>
+  </div>
+  <div id="netState" role="status"></div>
+ </div>
+</section>
+<button id="netExit" hidden>LEAVE &nbsp; M</button>
 <section id="brief" aria-label="Mission briefing" hidden>
  <div id="preflight">
   <canvas id="heroLogo" width="184" height="51" aria-label="Patrol • Last Light"></canvas>
@@ -724,9 +801,9 @@ body.briefing:not(.loading) #screen canvas#deck{display:block!important}
    <button id="openHangar" type="button" aria-keyshortcuts="H" title="Select aircraft (H)"><canvas width="76" height="68" aria-hidden="true"></canvas><b id="currentJet"></b><span>HANGAR <kbd>H</kbd></span></button>
    <button id="openRack" type="button" aria-keyshortcuts="E" title="Choose missiles (E)"><canvas width="180" height="48" aria-hidden="true"></canvas><b data-weapon></b><span>MISSILES <kbd>E</kbd></span></button>
    <button id="launch" type="button"><b>▶▶</b> LAUNCH MISSION <kbd>ENTER</kbd></button>
-   <div class="altModes"><button id="freeStart" type="button">ARCADE <kbd>A</kbd></button><button id="practice" type="button" title="Skip combat and practice landing" hidden>LANDING</button><button id="battleStart" type="button">BATTLE <kbd>B</kbd></button></div>
+   <div class="altModes"><button id="freeStart" type="button">ARCADE <kbd>A</kbd></button><button id="practice" type="button" title="Skip combat and practice landing" hidden>LANDING</button><button id="battleStart" type="button">BATTLE <kbd>B</kbd></button><button id="openNet" title="Friend match (O)">ONLINE <kbd>O</kbd></button></div>
   </div>
-  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V9.0</span><i></i></div>
+  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V10.0</span><i></i></div>
  </div>
  <button type="button" id="flightData" aria-label="Select aircraft"><canvas id="insignia" width="28" height="19"></canvas> LARK 1 &nbsp; / &nbsp; <b id="briefJet"></b></button>
 </section>
@@ -1806,7 +1883,7 @@ function updateBrief(){
  let best=0;
  try{best=Number(localStorage.getItem(recordKey()))||0}catch{}
  const item=tour();
- $('record').textContent='V9.0   /   '+(best?'BEST '+best:'PATROL');
+ $('record').textContent='V10.0   /   '+(best?'BEST '+best:'PATROL');
  $('opName').textContent='OP. 0'+(sector+1)+'  /  '+item.sector;
  $('opTime').textContent=(best&&innerWidth<=550?'BEST '+best:missionClock(item.seconds)+(sector===2?' +7S':'  /  SOLO'));
  $('briefText').textContent=item.text;$('practice').hidden=sector!==3;
@@ -2191,7 +2268,7 @@ function scatter(p,ab,enemy=false){
 }
 function flares(){
  if(!duel||!piloting()||onDeck()||(sortie||duel).flareAt>time)return;
- const m=sortie||duel;m.flareAt=time+6.5;
+ const m=sortie||duel;m.flareAt=time+6.5;if(link.active)netSend('flare');
  scatter(P,axes);noiseBurst(.42,.37,1090);
  for(const b of m.incoming)if(!b.lost){
   b.lost=true;b.ttl=min(.83,b.ttl);b.v=unit(plus(b.v,axes[0],b.p[0]<P[0]?-1.6:1.6))
@@ -2232,6 +2309,9 @@ function tickDefence(dt){
    if(duel.complete)return
   }else if(b.ttl<=0||terrain(b.p)>=b.p[1]){burst(b.p,false);m.incoming.splice(j,1)}
  }
+ defenceFX(m,dt)
+}
+function defenceFX(m,dt){
  for(let j=m.sparks.length-1;j>=0;j--){
   const k=m.sparks[j];k.age+=dt;
   k.v[1]-=56*dt;k.p=plus(k.p,k.v,dt);
@@ -2515,6 +2595,7 @@ function resetPilot(first){
  manual=true;intro=0;document.body.classList.add('live');
  if(sortie)return;
  Object.assign(b,{stage:0,incoming:[],sparks:[],threatAt:time+5,alertAt:0,flareAt:0,safe:0,flareMsg:0,dodged:0});
+ if(link.active)return;
  for(let i=0;i<3;i++)b.rivals.push(makeRival(i,true));
  scoreHUD();say(first?'AIM AT RED JETS   /   GOLD = LOCK':'BACK IN FLIGHT   /   SHIELD ON',first?2.12:1.8)
 }
@@ -2563,7 +2644,7 @@ function resultScreen(){
  $('resultScore').textContent='YOU  '+b.points+'  /  '+b.losses+'  CPU';
  $('notice').hidden=true;$('finish').hidden=false
 }
-function piloting(){return !briefing&&!paused&&(!duel||!duel.down&&!duel.complete)}
+function piloting(){return !(link.active&&link.delay>0)&&!briefing&&!paused&&(!duel||!duel.down&&!duel.complete)}
 function makeRival(index,opening){
  const side=[0,-1,1][index],turn=side||((duel.round%2)?-1:1);
  const a=basis(yaw,0,0);
@@ -2747,6 +2828,7 @@ function tickBattle(dt){
  const b=duel;
  while(b.bursts.length&&time-b.bursts[0].at>1.35)b.bursts.shift();
  if(b.until<time)$('notice').hidden=true;
+ if(link.active){netStep(dt);return}
  if(b.complete){resultScreen();return}
  if(b.down){
   if(time>=b.down){b.round++;b.bursts.length=0;resetPilot(false)}
@@ -2823,7 +2905,7 @@ function rivalPlane(r){
 function arenaGraphics(){
  missionGraphics();
  if(cinema.kind==='final')wreckage();
- for(const r of duel.rivals)if(!r.dead)rivalPlane(r);
+ for(const r of duel.rivals)if(!r.dead){if(link.active)netPlane(r);else rivalPlane(r)}
  for(const t of duel.bolts){
   const radius=clamp(hypot(...plus(t.p,eye,-1))*.005,1.25,4.2);
   ribbon(plus(t.p,t.v,-24),t.p,.2,radius,t.ally?0x64f2ff:0xff3743);
@@ -2898,6 +2980,7 @@ function battleHUD(){
    let title=near?(weapon.burst>1?'LOCK '+(locks.indexOf(r)+1):'LOCK'):
      chosen&&(!remaining()||time<sortie.reload)?'RELOAD':
      chosen&&distanceTo(P,r.p)>weapon.range?'RANGE':chosen&&sortie.lock>.02?'TRACK':r.name,base=y-h-12;
+   if(link.active&&near&&!small)title=r.name+' / '+title;
    if(raiding){
     if(!small&&title!==r.name)title=r.name+' / '+title;
     const u=x-w-5;
@@ -2961,6 +3044,7 @@ function cannonPulse(){
  if(!piloting()||onDeck()||time<nextPulse)return;
  nextPulse=time+.09;flashUntil=time+.045;
  const target=selectRival(true);
+ if(link.active)netSend('fire',{w:-1,target:target?.id||0});
  for(let side of [-1,1]){
   const p=at(P,axes,side*airframe.gun,.32,5.3);
   // Mission gunfire flies straight. Predict the intercept only for shots in the reticle.
@@ -2979,7 +3063,7 @@ function updateCannon(dt){
   const t=tracers[i],old=t.p;t.age+=dt;
   if(t.target&&!t.target.dead)t.v=unit(plus(t.target.p,old,-1));
   t.p=plus(t.p,t.v,dt*1240);
-  if(duel&&hitRival(old,t.p,sortie?2:7)){tracers.splice(i,1);continue}
+  if(duel&&!link.active&&hitRival(old,t.p,sortie?2:7)){tracers.splice(i,1);continue}
   const h=terrain(t.p);
   if(t.p[1]<=h+1){
    t.p[1]=h+2;
@@ -3001,7 +3085,7 @@ function switchView(){
 function barrel(){
  if(!piloting()||onDeck())return;
  takeControl();
- if(rollTime<0){rollTime=0;if(duel)duel.dodgeUntil=time+.66}
+ if(rollTime<0){rollTime=0;if(link.active)netSend('roll');if(duel)duel.dodgeUntil=time+(link.active?.52:.66)}
 }
 function fire(){
  if(!piloting()||onDeck())return;
@@ -3029,7 +3113,8 @@ function fire(){
   const spread=(k-(n-1)*.5)*.135;
   const v=basis(yaw+spread,angle,0)[2];
   shots.push({p:station(i),v,age:0,trail:0,level,target:targets[k]||null,launch:axes[2].slice(),weapon:w,slot:i});
-  if(k===0)cinema.shot=shots[shots.length-1]
+  if(link.active)netSend('fire',{slot:i,w:rounds.indexOf(w),target:targets[k]?.id||0});
+   if(k===0)cinema.shot=shots[shots.length-1]
  }
  if(sortie){
   sortie.shots+=n;sortie.lock=0;sortie.reload=time+w.delay;
@@ -3080,6 +3165,7 @@ function finalPass(r){
  cinema.end={at:time,p:r.p.slice(),heading:atan2(toward[0],toward[2]),victim:r}
 }
 function reelSpeed(){
+ if(link.active)return 1;
  if(cinema.end&&duel?.complete&&!reducedMotion.matches)return .34;
  return following()&&!reducedMotion.matches ? .36 : 1
 }
@@ -3542,8 +3628,9 @@ function flotilla(){
 }
 function simulate(dt){
  if(paused)return;
- if(!hangar&&!rackOpen&&!duel?.complete)weatherStep(dt);
+ if(!hangar&&!rackOpen&&!duel?.complete&&!(link.active&&link.delay>0))weatherStep(dt);
  if(briefing){flyby(dt);return}
+ if(link.active&&link.delay>0){netStep(dt);return}
  if(duel&&duel.complete&&time>=duel.reveal){resultScreen();return}
  time+=dt;updateCamera(dt);held=mouseLeft?held+dt:0;
  if(onDeck()){
@@ -3636,7 +3723,7 @@ function simulate(dt){
   if(m.target&&!m.target.dead)v=unit(plus(m.target.p,m.p,-1));
   else if(!duel&&!m.level)v[1]-=max(0,m.age-1.28)*.65;
   let next=plus(m.p,v,step);
-  const struck=duel&&hitRival(m.p,next,spec.damage);
+  const struck=duel&&(link.active?duel.rivals.some(r=>!r.dead&&intersects(m.p,next,r.p,24)):hitRival(m.p,next,spec.damage));
   if(duel&&(struck||m.age>max(2.75,2*spec.range/spec.speed+.5))){freezeShot(m,next,!!struck);shots.splice(i,1);continue}
   let hit=next[1]<terrain(next)+1;
   if(hit){
@@ -4558,7 +4645,7 @@ function focusFlight(){
  $('focusGame').hidden=document.hasFocus()
 }
 $('focusGame').addEventListener('click',focusFlight);
-screenEl.addEventListener('pointerdown',()=>{if(active())focusFlight()},true);
+screenEl.addEventListener('pointerdown',()=>{if(active()&&$('network').hidden)focusFlight()},true);
 function steer(e){
  if(!active()||!piloting())return;
  takeControl();controlX=clamp(e.clientX/innerWidth*2-1,-1,1);controlY=clamp(e.clientY/innerHeight*2-1,-1,1)
@@ -4652,6 +4739,16 @@ function flightKey(e){
 }
 window.addEventListener('keydown',e=>{
  if(!active()||e.altKey||e.metaKey||e.ctrlKey)return;
+ if(!$('network').hidden){
+  if(e.code==='Escape'){e.preventDefault();netLeave()}
+  else if(e.code==='Enter'&&e.target=== $('netCode')){e.preventDefault();netJoin(false)}
+  return
+ }
+ if(link.active){
+  if(['Escape','KeyM'].includes(e.code)){e.preventDefault();netLeave();return}
+  if(['KeyB','KeyR','KeyY','Enter','NumpadEnter','KeyP'].includes(e.code)){e.preventDefault();return}
+ }
+ if(briefing&&e.code==='KeyO'&&!hangar&&!atlasOpen&&!rackOpen){e.preventDefault();netOpen();return}
  if(atlasOpen){atlasKey(e);return}
  if(rackOpen){rackKey(e);return}
  if(!hangar&&briefing&&e.code==='KeyG'){e.preventDefault();if(!e.repeat)openAtlas();return}
@@ -4759,7 +4856,7 @@ function boot(){
     $('phase').textContent='WARMING ENGINES';$('bar').style.width='100%';
     try{
      initGL(cloudData);cloudData=null;magazine();setWorld(presets[sector]);
-     paintPlan();showBrief();flyby(0);draw();document.body.classList.remove('loading');startFlight()
+     paintPlan();showBrief();flyby(0);draw();document.body.classList.remove('loading');startFlight();netInvite()
     }catch(e){fail(e)}
    }
   };
@@ -5177,6 +5274,232 @@ function initializeRack(){
 initializeHangar();
 initializeRack();
 buildAtlas();
+// Airlink • all rooms share the current flight model and rendering path.
+const link={socket:null,online:false,room:null,code:'',cap:2,token:'',retry:0,active:false,id:0,run:0,life:0,delay:0,latency:0,until:0,trail:new Map()};
+const netAlphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const netCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>netAlphabet[x%32]).join('');
+const netURL=''; // Blank on the Worker itself and in local development.
+function netSend(t,data={}){
+ const ws=link.socket;
+ if(ws?.readyState===1&&ws.bufferedAmount<65536)ws.send(JSON.stringify({t,life:link.life,run:link.run,...data}))
+}
+function netStatus(s){$('netState').textContent=s}
+function netPlan(plan){
+ const c=$('netMap').querySelector('canvas'),g=c.getContext('2d');
+ g.imageSmoothingEnabled=false;g.drawImage(regions[plan.region].art,0,0,c.width,c.height);
+ const n=$('netMap').querySelector('span'),title=document.createElement('b');
+ title.textContent=regions[plan.region].name;
+ n.replaceChildren(title,document.createElement('br'),skyNames[plan.light]+'  /  '+wxNames[plan.wx])
+}
+function netOpen(invite=''){
+ if(!briefing||hangar||atlasOpen||rackOpen)return;
+ resetInput();$('brief').hidden=true;$('network').hidden=false;
+ $('netTitle').textContent='FRIEND MATCH';$('netSetup').hidden=false;$('netLobby').hidden=true;
+ $('netBack').textContent='BACK';$('netCode').value=invite;
+ $('netGear').textContent=airframe.code+'  /  '+finishes[fit().paint].name+'  /  '+(fit().bins||[rounds.indexOf(weapon)]).map(i=>rounds[i].name).join(' + ');
+ netPlan(presets[sector]);netStatus(invite?'Invitation loaded. Choose a callsign and join.':'Choose a jet and map in the main menu.');
+ netBusy(false);beep(510,.06)
+}
+function netBusy(state){for(const id of ['netCreate','netJoin','netName','netCode','netTwo','netFour'])$(id).disabled=state}
+function netStop(){
+ if(!link.active)return;
+ link.active=false;link.trail.clear();document.body.classList.remove('airlink');
+ $('netExit').hidden=$('netReadout').hidden=true;document.querySelector('#score .cpu').textContent='CPU';
+ leaveMatch();menu(true)
+}
+function netLeave(error=''){
+ clearTimeout(link.timer);clearTimeout(link.watch);netSend('bye');
+ const ws=link.socket;link.socket=null;ws?.close();
+ netStop();link.online=false;link.latency=0;link.token='';link.room=null;link.retry=link.life=link.run=0;
+ $('network').hidden=true;$('brief').hidden=false;setWorld(presets[sector]);updateBrief();focusFlight();
+ if(error){netOpen($('netCode').value);netStatus(error)}
+ else if(location.hash.startsWith('#room='))try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+}
+function netJoin(create){
+ if(link.socket)return;
+ const code=create?netCode():$('netCode').value.trim().toUpperCase();
+ if(code.length!==6||[...code].some(x=>!netAlphabet.includes(x))){netStatus('Enter the 6 characters on the invite.');return}
+ const name=$('netName').value.trim().toUpperCase();
+ if(!/^[A-Z0-9-]{1,10}$/.test(name)){netStatus('Use 1–10 letters, numbers or dashes.');return}
+ try{localStorage.setItem('patrol.callsign',name)}catch{}
+ link.code=code;link.hello={create,name,cap:link.cap,plan:presets[sector],jet:equipped,paint:fit().paint,bins:fit().bins||[]};
+ netBusy(true);netConnect()
+}
+function netConnect(){
+ netStatus(link.token?'Reconnecting…':'Connecting to room…');
+ if(!netURL&&!/^https?:$/.test(location.protocol)){netLeave('Open the hosted game to play online.');return}
+ const base=netURL||location.origin.replace(/^http/,'ws');
+ let ws;
+ try{ws=new WebSocket(base+'/ws/'+link.code)}catch{netLeave('Room service unavailable.');return}
+ link.socket=ws;link.last=performance.now();
+ link.watch=setTimeout(()=>{if(link.socket===ws&&!link.online)ws.close()},6500);
+ ws.onopen=()=>{if(ws===link.socket)netSend('hello',link.token?{resume:link.token}:link.hello)};
+ ws.onmessage=e=>{
+  if(ws!==link.socket)return;
+  link.last=performance.now();const m=JSON.parse(e.data);
+  if(m.t==='error'){netLeave(m.reason);return}
+  if(m.t==='seat'){clearTimeout(link.watch);link.online=true;link.id=m.id;link.token=m.token;link.retry=0;link.restore=true;netSend('ping',{at:performance.now()});return}
+  if(m.t==='pong'){link.latency=round((performance.now()-m.at)*.5+link.latency*.5);return}
+  if(m.t==='lobby'){link.room=m;if(m.play){if(!link.active)netLaunch(m)}else{netStop();netLobby()}return}
+  if(!link.active)return;
+  if(m.t==='frame'&&m.run===link.run)netFrame(m);
+  else if(m.t==='hit')netHit(m);
+  else if(m.t==='fix'){P=m.p;yaw=m.y;axes=basis(yaw,pitch,bank)}
+  else if(m.t==='flare'&&m.id!==link.id){const r=duel.rivals.find(x=>x.id===m.id);if(r)scatter(r.p,r.axes,true)}
+ };
+ ws.onclose=()=>{
+  if(link.socket!==ws)return;
+  clearTimeout(link.watch);link.online=false;
+  if(link.token&&link.retry<4){
+   netStatus('Signal lost. Reconnecting…');if(link.active)say('RECONNECTING',4);
+   link.timer=setTimeout(netConnect,480*++link.retry)
+  }else netLeave('Connection lost. Check your network and rejoin.')
+ }
+}
+function netLobby(){
+ const m=link.room,owner=m.host===link.id,me=m.list.find(x=>x.id===link.id);
+ $('brief').hidden=true;$('network').hidden=false;
+ $('netSetup').hidden=true;$('netLobby').hidden=false;$('netLink').hidden=true;
+ $('netTitle').textContent=m.result||'FLIGHT ROOM';$('netKey').textContent=link.code;
+ $('netRules').textContent=(m.cap===2?'1 V 1':'FREE FOR ALL')+'   /   FIRST TO 5   /   05:00';
+ $('netBack').textContent='LEAVE';netPlan(m.plan);
+ setWorld(m.plan);
+ const seats=$('netSeats');seats.replaceChildren();
+ for(let i=1;i<=m.cap;i++){
+  const p=m.list.find(x=>x.id===i),row=document.createElement('div');
+  if(!p)row.className='empty';
+  const values=['0'+i,p?p.name+(i===link.id?' *':''):'OPEN',p?fleet[p.jet].code:'',!p?'–':!p.online?'AWAY':i===m.host?'HOST':p.ready?'READY':'WAIT'];
+  if(p&&m.result)values[2]=p.score+' PTS';
+  ['i','span','em','strong'].forEach((tag,j)=>{const el=document.createElement(tag);el.textContent=values[j];row.append(el)});
+  seats.append(row)
+ }
+ const can=m.list.length>=2&&m.list.every(x=>x.online&&(x.id===m.host||x.ready));
+ $('netReady').textContent=owner?(m.result?'REMATCH':'START ROUND'):me.ready?'CANCEL READY':'READY';
+ $('netReady').disabled=owner&&!can;
+ netStatus(owner?(can?'Squadron ready. Launch when ready.':m.list.length<2?'Share the invite or room code with a friend.':'Waiting for pilots to ready up.'):me.ready?'Ready. Waiting for launch.':'The host sets the map and weather.')
+}
+function netLaunch(m){
+ $('network').hidden=true;setWorld(m.plan);
+ link.active=true;link.run=m.run;link.life=0;link.delay=3;link.trail.clear();link.sendAt=0;
+ document.body.classList.add('airlink');$('netExit').hidden=$('netReadout').hidden=false;
+ document.querySelector('#score .cpu').textContent='TOP';
+ beginMatch();duel.rivals.length=0;duel.down=Infinity;
+ say('FORMING UP',3);link.until=0;
+}
+function netHit(m){
+ const q=link.room.list.find(x=>x.id===m.id),a=link.room.list.find(x=>x.id===m.by);
+ if(!q||!a)return;
+ const r=duel.rivals.find(x=>x.id===m.id);
+ if(r){r.hp=m.hp;r.flash=time+.095;if(!m.hp)r.dead=1}
+ if(m.id===link.id){duel.life=m.hp;duel.redFlash=time+.25;cinema.shake=1.6;if(!m.hp){duel.down=Infinity;resetInput()}}
+ if(m.by===link.id){duel.marker=time+.16;duel.points=m.score;beep(m.hp?640:965,.1)}
+ burst(m.p,!m.hp);
+ if(!m.hp)say(m.id===link.id?'DOWN   /   RESPAWNING':a.name+'  >  '+q.name,1.9);
+ scoreHUD()
+}
+function netFrame(m){
+ const b=duel,players=m.players,self=players.find(x=>x[0]===link.id);
+ if(!self)return;
+ link.delay=Math.max(0,-m.ms/1000);
+ if(link.delay){
+  b.down=0;b.life=100;b.protect=0;scoreHUD();
+  P=self.slice(4,7);yaw=wrap(self[7]);pitch=bank=0;axes=basis(yaw,0,0);clearance=P[1]-terrain(P);
+  $('netReadout').textContent='05:00   '+link.latency+' MS';
+  say('LAUNCH IN   '+Math.ceil(link.delay),1);return
+ }
+ if(self[1]!==link.life||link.restore){
+  resetPilot(!link.life);P=self.slice(4,7);yaw=wrap(self[7]);pitch=self[8];bank=self[9];speed=self[10];axes=basis(yaw,pitch,bank);clearance=P[1]-terrain(P);
+  link.life=self[1];link.restore=false;link.trail.clear();b.rivals.length=0;
+  say(self[1]===1?'FIGHT   /   FIRST TO 5':'AIRBORNE',1.5)
+ }
+ b.life=self[2];b.points=self[3];b.down=b.life?0:Infinity;b.protect=time+self[11]*.001;
+ b.losses=Math.max(0,...players.filter(x=>x[0]!==link.id).map(x=>x[3]));scoreHUD();
+ if(Math.abs(wxClock-m.ms*.001)>.27){wxClock=m.ms*.001;weatherStep(0,true)}
+ const names=link.room.list,now=performance.now();
+ b.rivals=players.filter(x=>x!==self).map((a,i)=>{
+  const [id,life,hp,score,x,y,z,h,pi,bank,speed]=a,info=names.find(p=>p.id===id);
+  let r=b.rivals.find(p=>p.id===id);
+  if(!r||r.life!==life){
+   const jet={...fleet[info.jet],icon:null,paint:-1};repaint(jet,info.paint);
+   r={...makeRival(i,true),id,life,name:info.name,jet,p:[x,y,z],y:h,pitch:pi,bank}
+  }
+  Object.assign(r,{hp,score,speed,dead:hp?0:1,goal:[x,y,z],aim:[h,pi,bank],stamp:now});
+  return r
+ });
+ const incoming=[],bolts=[],current=new Map();
+ for(const [id,owner,target,w,x,y,z,u,v,f] of m.shots){
+  if(owner===link.id)continue;
+  const p=[x,y,z],dir=[u,v,f];
+  if(w===-1){bolts.push({p,v:dir});continue}
+  const path=link.trail.get(id)||[];path.unshift(p);if(path.length>17)path.pop();current.set(id,path);
+  incoming.push({p,v:dir,trail:path,lost:target!==link.id,ttl:1})
+ }
+ link.trail=current;b.incoming=incoming;b.bolts=bolts;
+ const s=Math.ceil((300000-m.ms)/1000);
+ $('netReadout').textContent=String(floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')+'   '+link.latency+' MS'+(b.rivals.length>1?'\n'+b.rivals.map(r=>r.name.slice(0,5)+' '+r.score).join('  '):'')
+}
+function netStep(dt){
+ const b=duel,now=performance.now();
+ if(link.delay>0){if(now>=link.sendAt&&link.online){netSend('ping',{at:now});link.sendAt=now+180}return}
+ if(now>=link.sendAt&&link.online){
+  link.sendAt=now+62;
+  netSend('fly',{a:[...P,yaw,pitch,bank+spin,speed].map(n=>round(n*1000)/1000)})
+ }
+ for(const r of b.rivals){
+  if(r.dead)continue;
+  const t=1-Math.exp(-dt*19),goal=plus(r.goal,basis(r.aim[0],r.aim[1],0)[2],r.speed*clamp((now-r.stamp+40)*.001,0,.2));
+  r.p=r.p.map((n,i)=>mix(n,goal[i],t));r.y+=wrap(r.aim[0]-r.y)*t;r.pitch=mix(r.pitch,r.aim[1],t);r.bank+=wrap(r.aim[2]-r.bank)*t;
+  r.axes=basis(r.y,r.pitch,r.bank);r.visible=clearPath(P,r.p)
+ }
+ for(const k of [...b.incoming,...b.bolts])k.p=plus(k.p,k.v,dt*(k.trail?800:1240));
+ defenceFX(b,dt)
+}
+function netPlane(r){
+ const d=distanceTo(eye,r.p);
+ if(d>5400)return;
+ for(const g of r.jet.mesh){
+  if(g.rail>=0)continue;
+  const p=g.points.map(v=>at(r.p,r.axes,...v));
+  let c=g.colors;
+  if(Array.isArray(c)){
+   const n=cross(plus(p[1],p[0],-1),plus(p[2],p[0],-1));
+   const shade=dot(n,[.356,.63,.69])*Math.sign(dot(n,plus(eye,p[0],-1)))/max(.00001,hypot(...n));
+   c=c[shade<-.08?0:shade<.39?1:2]
+  }
+  poly(p,r.flash>time?0xffffdd:c)
+ }
+ for(const sign of [-1,1]){
+  const p=at(r.p,r.axes,sign*r.jet.engine,0,-r.jet.tail);
+  ribbon(p,plus(p,r.axes[2],-r.speed*.046),1.15,.04,0xff842c);puff(p,1.32,0xffedbb)
+ }
+}
+function netInit(){
+ let name='ACE-'+netCode().slice(0,4);try{name=localStorage.getItem('patrol.callsign')||name}catch{}
+ $('netName').value=name;
+ $('openNet').onclick=()=>netOpen();
+ $('netCreate').onclick=()=>netJoin(true);$('netJoin').onclick=()=>netJoin(false);
+ $('netBack').onclick=$('netExit').onclick=()=>netLeave();
+ for(const [id,cap] of [['netTwo',2],['netFour',4]])$(id).onclick=()=>{
+  link.cap=cap;
+  $('netTwo').setAttribute('aria-pressed',String(cap===2));$('netFour').setAttribute('aria-pressed',String(cap===4))
+ };
+ $('netCopy').onclick=async()=>{
+  const url=location.href.split('#')[0]+'#room='+link.code;
+  try{await navigator.clipboard.writeText(url);netStatus('Invite copied. Send the link to your friend.')}
+  catch{$('netLink').hidden=false;$('netLink').value=url;$('netLink').select();netStatus('Copy the selected link.')}
+ };
+ $('netReady').onclick=()=>netSend(link.room.host===link.id?'start':'ready');
+ setInterval(()=>{
+  if(!link.online)return;
+  if(performance.now()-link.last>8100)link.socket?.close();
+  else netSend('ping',{at:performance.now()})
+ },2000);
+ window.addEventListener('pagehide',()=>{if(link.socket)netLeave()});
+}
+function netInvite(){
+ const code=location.hash.match(/^#room=([A-HJ-NP-Z2-9]{6})$/i)?.[1];if(code)netOpen(code.toUpperCase())
+}
+netInit();
 
 boot();
 </script>

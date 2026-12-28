@@ -1,0 +1,14 @@
+{
+  "name": "patrol-airlink",
+  "version": "10.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --local --port 8797 --ip 127.0.0.1",
+    "test": "node server/test.mjs",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0",
+    "ws": "8.23.4"
+  }
+}
