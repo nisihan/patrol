@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>巡航 · Patrol 10.0 联机版</title>
+<title>巡航 · Patrol 11.0 突破极限</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#211d38;--ivory:#fff2cb;--coral:#ff835c;--unit:clamp(1px,.16vw,3px)}
@@ -734,6 +734,42 @@ html:lang(zh) #brief #openAtlas span,html:lang(zh) #brief #openHangar span,html:
 @media(max-aspect-ratio:11/10),(max-height:580px){#language{left:max(4vw,env(safe-area-inset-left));top:max(2.65vh,env(safe-area-inset-top));right:auto;font-size:11px;z-index:1}}
 @media(min-aspect-ratio:11/10) and (max-height:580px){#language{left:auto;right:calc(3vw + 120px);top:2.6vh}}
 
+#tune{position:absolute;top:calc(max(4.5vh,env(safe-area-inset-top)) + 52px);right:calc(max(3vw,env(safe-area-inset-right)) + 96px);height:33px;padding:0 13px;font:bold 13px "IBM Plex Mono","Microsoft YaHei",sans-serif;color:#8df4da;border-left:3px solid currentColor}
+#tune kbd{font-size:10px;margin-left:9px}
+#tune:hover,#tune:focus-visible{color:#172238;background:#8df4da}
+#rules11{border:none;padding:0;background:transparent;color:#fff1ce;width:min(440px,94vw);max-height:92dvh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;margin:auto;box-shadow:0 12px 36px #06091aaa;font-size:clamp(12px,1.85vh,15px)}
+#rules11::backdrop{background:#0a102482}
+#book{padding:1.35em 1.55em;background:#141a31fa;border-top:4px solid #ffaf69;border-bottom:3px solid #43516d;touch-action:pan-y}
+#book .edition{display:flex;align-items:center;justify-content:space-between;font:bold .9em monospace;letter-spacing:.1em;color:#92e9de}
+#book h2{font-size:2em;margin:.15em 0 .55em;font-weight:900;letter-spacing:.085em;color:#ffe0a3;text-shadow:0 3px #a64245}
+#book button{background:#283753;font-weight:700;min-height:2.9em;padding:.49em;box-shadow:inset 0 -3px #090f2766;touch-action:manipulation}
+#book :is(#flightChoice,.opts11){display:grid;gap:.5em;grid-template-columns:1fr 1fr}
+#book .opts11{font-size:.92em}
+#book button[aria-pressed=true]{color:#14223a;background:#8be5d1}
+#book button:is(:hover,:focus-visible){outline:2px solid #ffcb75}
+#book #close11{min-height:0;padding:.1em .4em;font-size:1.45em}
+#book p,#book small{display:block;line-height:1.58;margin:.85em 0;color:#c1d3ea}
+#book small{font-size:.85em}
+#moves11{border-top:1px solid #3a4b66;margin-bottom:1em;font-size:.94em}
+#moves11 div{display:flex;justify-content:space-between;align-items:center;padding:.55em 0;border-bottom:1px solid #3a4b66;gap:1em}
+#moves11 b{color:#ffbc78}
+#book #apply11{width:100%;background:#ffb572;color:#29213b}
+#hangTitle #fleetPage{background:#183144;color:#91ffe1;border-bottom:2px solid #49afa9;font-size:.94em;white-space:nowrap;padding:.58em .9em}
+#fleetPage:hover{outline:2px solid #fff}
+#hangar .slot[hidden]{display:none!important}
+#acroTouch{display:none;position:absolute;z-index:5;left:3vw;top:33%;gap:4px}
+#acroTouch button{color:#adf9ee;background:#14233de6;border-left:2px solid #84ffda;font-size:11px;padding:8px 7px;min-height:34px;font-weight:bold}
+#acroTouch button:active{background:#387970}
+#screen[data-shot] #acroTouch,.briefing #acroTouch,.deckPhase #acroTouch,#screen:has(#pausePanel:not([hidden])) #acroTouch,#screen:has(#finish:not([hidden])) #acroTouch{display:none!important}
+@media(pointer:coarse),(max-width:675px){#acroTouch:not([hidden]){display:grid;grid-template-columns:1fr 1fr}#tune kbd{display:none}}
+@media(max-aspect-ratio:11/10),(max-height:580px){#tune{top:max(2.65vh,env(safe-area-inset-top));height:29px;left:calc(max(4vw,env(safe-area-inset-left)) + 82px);right:auto;font-size:11px;z-index:2;padding:0 8px}}
+@media(max-height:580px) and (min-aspect-ratio:11/10){#tune{left:auto;right:calc(3vw + 202px);top:2.6vh}#tune kbd{display:none}}
+@media(max-width:690px){#hangTitle h1{display:none}#hangTitle #fleetPage{padding:.6em}#hangar .slot .type{letter-spacing:0;font-size:min(2.55vw,12px)}}
+@media(max-width:420px){#hangTitle #fleetPage{font-size:.8em}#hangRack span{font-size:10px}}
+@media(max-height:460px){#acroTouch button{padding:4px;min-height:26px;font-size:10px}}
+
+#screen[data-service]>:not(canvas){visibility:hidden!important}
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Press+Start+2P&amp;display=swap" media="print" onload="this.media='all'">
 </head>
@@ -778,7 +814,7 @@ html:lang(zh) #brief #openAtlas span,html:lang(zh) #brief #openHangar span,html:
 <div id="touch"><button class="plate" id="view" title="Tap to switch, drag to look around">VIEW</button><button class="plate" id="roll">ROLL</button><button class="plate" id="boost">BOOST</button><button class="plate" id="cannon">CANNON</button><button class="plate" id="fire" aria-label="Missile">MSL</button></div>
 <section id="network" aria-label="Online air combat" hidden>
  <div class="order" id="netBox">
-  <div class="twins"><span style="color:#93f4e2">PATROL &nbsp;10.0 &nbsp; / &nbsp; AIRLINK</span><button id="netBack">BACK</button></div>
+  <div class="twins"><span style="color:#93f4e2">PATROL &nbsp;11.0 &nbsp; / &nbsp; AIRLINK</span><button id="netBack">BACK</button></div>
   <h2 id="netTitle">FRIEND MATCH</h2>
   <div id="netMap"><canvas width="96" height="52"></canvas><span></span></div>
   <div id="netSetup">
@@ -802,6 +838,18 @@ html:lang(zh) #brief #openAtlas span,html:lang(zh) #brief #openHangar span,html:
 <button id="netExit" hidden>LEAVE &nbsp; M</button>
 <section id="brief" aria-label="Mission briefing" hidden>
  <button type="button" class="plate" id="language">English</button>
+<button id="tune" class="plate" type="button" aria-haspopup="dialog"></button>
+<dialog id="rules11">
+ <div id="book">
+ <div class="edition"><span>PATROL　/　11.0</span><button id="close11" aria-label="Close">×</button></div>
+ <h2 id="editionTitle"></h2>
+ <div id="flightChoice"><button id="simple"></button><button id="expert"></button></div>
+ <p id="modeNote"></p>
+ <div id="moves11"></div>
+ <div class="opts11"><button id="speak11"></button><button id="film11"></button></div>
+ <small id="ruleNote"></small><button id="apply11"></button>
+ </div>
+</dialog>
  <div id="preflight">
   <canvas id="heroLogo" width="184" height="51" aria-label="Patrol • Last Light"></canvas>
   <div class="order">
@@ -820,7 +868,7 @@ html:lang(zh) #brief #openAtlas span,html:lang(zh) #brief #openHangar span,html:
    <button id="launch" type="button"><b>▶▶</b> LAUNCH MISSION <kbd>ENTER</kbd></button>
    <div class="altModes"><button id="freeStart" type="button">ARCADE <kbd>A</kbd></button><button id="practice" type="button" title="Skip combat and practice landing" hidden>LANDING</button><button id="battleStart" type="button">BATTLE <kbd>B</kbd></button><button id="openNet" title="Friend match (O)">ONLINE <kbd>O</kbd></button></div>
   </div>
-  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V10.0</span><i></i></div>
+  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V11.0</span><i></i></div>
  </div>
  <button type="button" id="flightData" aria-label="Select aircraft"><canvas id="insignia" width="28" height="19"></canvas> LARK 1 &nbsp; / &nbsp; <b id="briefJet"></b></button>
 </section>
@@ -843,6 +891,7 @@ html:lang(zh) #brief #openAtlas span,html:lang(zh) #brief #openHangar span,html:
  <header id="hangTitle">
   <button id="cancelJet" type="button" class="plate" aria-label="Back without changing aircraft">BACK <kbd>ESC</kbd></button>
   <h1>HANGAR</h1>
+  <button type="button" id="fleetPage" class="plate"></button>
  </header>
  <button id="hangRack" type="button" aria-keyshortcuts="E" title="Choose missiles (E)"><canvas width="180" height="48" aria-hidden="true"></canvas><b data-weapon></b><span>MISSILES <kbd>E</kbd></span></button>
  <div id="showroom" aria-label="Aircraft preview. Drag to rotate.">
@@ -902,6 +951,7 @@ html:lang(zh) #brief #openAtlas span,html:lang(zh) #brief #openHangar span,html:
 <section id="flightTools" class="plate" aria-label="Mission controls">
  <button id="choose" type="button"><kbd>T</kbd>Target</button><button id="track" type="button" title="Hold to follow the selected target"><kbd>Q</kbd>Hold to pursue</button><button id="counter" type="button"><kbd>C</kbd>Flares</button><button id="missionGun" type="button" class="wide"><kbd>SPACE</kbd>Gun</button><button id="missionRound" type="button" class="swapRound" aria-keyshortcuts="E"><kbd>E</kbd><b data-weapon></b></button><button id="missionFire" title="Hold to follow missile" type="button" class="wide"><kbd>F</kbd>Fire</button><button id="missionView" type="button" class="wide"><kbd>V</kbd>View</button>
 </section>
+<div id="acroTouch" hidden></div>
 <div id="guideBar" class="plate" hidden><b id="guideHint">A / D &nbsp; STEER</b><button id="landAid" type="button">HOLD Q · ASSIST</button><button id="deckCam" type="button">V · VIEW</button></div>
 <section id="pausePanel" hidden>
  <div class="result plate">
@@ -1041,10 +1091,31 @@ FLEET INTERCEPTOR|舰队截击机
 Wings sweep back at speed and spread out as you slow down.|高速时机翼向后收拢，减速时自动展开。
 EAGLE|鹰
 AIR SUPERIORITY|制空战斗机
-The strongest acceleration and highest boost speed.|加速性能最强，开启加力后极速最高。
+Powerful acceleration and a high boost speed.|长于加速冲刺，适合高速拦截。
+FALCON|战隼
+LIGHT FIGHTER|轻型格斗机
+Quick roll and low energy cost. Single engine, chin intake.|单发、机腹进气。翻滚极快，连续机动时能量消耗低。
+LIGHTNING|闪电
+STEALTH MULTIROLE|隐身多用途战斗机
+One large nozzle and internal stores. Stable under heavy braking.|大口径单喷口和内置弹舱，减速时姿态稳定。
+MIGHTY DRAGON|威龙
+STEALTH INTERCEPTOR|隐身截击机
+Long delta wing with canards. Excellent speed and energy recovery.|长机身、三角翼和鸭翼，高速追击与能量恢复能力出色。
+VIGOROUS DRAGON|猛龙
+CANARD DELTA|鸭式三角翼战机
+Compact delta fighter. Fast sustained turns with responsive canards.|机身紧凑，鸭翼响应迅速，擅长持续盘旋。
+FELON|重罪犯
+SUPER MANEUVERABLE|超机动战斗机
+Wide engine spacing and canted fins. Strongest post-stall authority.|宽间距双发与外倾双垂尾，过失速时转向能力最强。
+THUNDERBOLT|雷霆
+GROUND ATTACK|对地攻击机
+High mounted engines and a broad straight wing. Built for slow passes.|高置双发、宽大平直翼，适合低速掠过地面目标。
+BLACKBIRD|黑鸟
+RECONNAISSANCE|高空侦察机
+Fastest jet in the roster. Plan wide turns and long approaches.|机库中极速最高的战机。转弯半径大，进近时提前减速。
 HORNET|大黄蜂
 CARRIER MULTIROLE|舰载多用途战斗机
-The tightest turns in the fleet. Built for close pursuit.|转弯半径最小，擅长近距离缠斗。
+Tight carrier turns. Built for close pursuit.|转弯半径小，擅长近距离缠斗。
 RAPTOR|猛禽
 STEALTH FIGHTER|隐身战斗机
 Fast rolls, flat exhausts and concealed missile bays.|翻滚迅捷，配备扁平尾喷口和内置弹舱。
@@ -1344,7 +1415,7 @@ function tr(value){
 }
 const toggleLanguage=$('language');
 document.documentElement.lang=isCN?'zh-CN':'en';
-document.title=isCN?'巡航 · Patrol 10.0 联机版':'Patrol 10.0 • Airlink';
+document.title=isCN?'巡航 · Patrol 11.0 突破极限':'Patrol 11.0 • Break Limit';
 toggleLanguage.textContent=isCN?'English':'简体中文';
 toggleLanguage.lang=isCN?'en':'zh-CN';
 toggleLanguage.onclick=()=>{
@@ -2036,9 +2107,9 @@ function refreshWeapon(){
 const fleet=[
  {id:'f14',code:'F-14',name:'TOMCAT',role:'FLEET INTERCEPTOR',note:'Wings sweep back at speed and spread out as you slow down.',tone:'#ff7656',
   maxSpeed:322,response:1.12,turn:.98,roll:1.07,span:15.7,tip:-3.95,engine:2.74,tail:11.42,nozzle:1.32,gun:4.05,ports:[-5.21,5.21,-1.1,1.1],offset:.35},
- {id:'f15',code:'F-15',name:'EAGLE',role:'AIR SUPERIORITY',note:'The strongest acceleration and highest boost speed.',tone:'#75c6ff',
+ {id:'f15',code:'F-15',name:'EAGLE',role:'AIR SUPERIORITY',note:'Powerful acceleration and a high boost speed.',tone:'#75c6ff',
   maxSpeed:341,response:1.48,turn:.94,roll:1.14,span:11.85,tip:-5.52,engine:1.94,tail:11.8,nozzle:1.54,gun:3.69,ports:[-7.55,7.55,-4.95,4.95],offset:-.42},
- {id:'fa18',code:'F/A-18',name:'HORNET',role:'CARRIER MULTIROLE',note:'The tightest turns in the fleet. Built for close pursuit.',tone:'#ffce5b',
+ {id:'fa18',code:'F/A-18',name:'HORNET',role:'CARRIER MULTIROLE',note:'Tight carrier turns. Built for close pursuit.',tone:'#ffce5b',
   maxSpeed:283,response:1.31,turn:1.19,roll:.89,span:10.85,tip:-4.1,engine:1.62,tail:10.1,nozzle:1.23,gun:2.32,ports:[-10.82,10.82,-6.48,6.48],offset:-.34},
  {id:'f22',code:'F-22',name:'RAPTOR',role:'STEALTH FIGHTER',note:'Fast rolls, flat exhausts and concealed missile bays.',tone:'#7defd8',
   maxSpeed:310,response:1.25,turn:1.085,roll:.74,span:12.35,tip:-5.95,engine:2.08,tail:10.85,nozzle:1.39,gun:3.23,ports:[-3.35,3.35,-1.48,1.48],offset:.4},
@@ -2049,6 +2120,34 @@ const fleet=[
  {id:'xf31',code:'XF-31',name:'SHRIKE',role:'PATROL PROTOTYPE',note:'Forward-swept wings. Quick rolls and a high boost speed.',tone:'#fe6b91',
   maxSpeed:331,response:1.29,turn:1.035,roll:.78,span:12.25,tip:1.58,engine:1.88,tail:11.57,nozzle:1.34,gun:3.45,ports:[-9.7,9.7,-5.38,5.38],offset:1.75}
 ];
+
+// Expansion airframes share lofting tools, with their own wing plans and stations.
+function series(id,code,name,role,note,tone,stats,shape,tones){
+ const [maxSpeed,response,turn,roll,agility]=stats;
+ const [span,tip,engine,tail,nozzle,offset,hardpoint,nose]=shape;
+ return {id,code,name,role,note,tone,maxSpeed,response,turn,roll,agility,span,tip,engine,tail,nozzle,offset,nose,
+  ports:[-hardpoint,hardpoint,-3.7,3.7],gun:id==='a10'?1.4:3.1,tones}
+}
+fleet.push(
+ series('f16','F-16','FALCON','LIGHT FIGHTER','Quick roll and low energy cost. Single engine, chin intake.','#46dfff',
+ [317,1.55,1.25,.66,1.18],[10.1,-4,0,10.8,1.65,-.65,9.94,17.4],[0x263759,0x617898,0xb0d9e4,0xfafcde,0x43618a,0xf95542,0xffc35a]),
+ series('f35','F-35','LIGHTNING','STEALTH MULTIROLE','One large nozzle and internal stores. Stable under heavy braking.','#89b4ea',
+ [302,1.38,1.06,.88,1.04],[10.55,-5.35,0,10.45,1.94,-.2,2.6,17.7],[0x282e48,0x46536a,0x76879b,0xaec0cc,0x323c56,0x52cde3,0x8de6ee]),
+ series('j20','J-20','MIGHTY DRAGON','STEALTH INTERCEPTOR','Long delta wing with canards. Excellent speed and energy recovery.','#ffd471',
+ [345,1.46,1.04,.86,1.07],[12.8,-7.4,2.1,12.4,1.41,-1.35,3,20.4],[0x252d4b,0x495579,0x8496ac,0xc6d0d1,0x344266,0xffb647,0xffe998]),
+ series('j10','J-10C','VIGOROUS DRAGON','CANARD DELTA','Compact delta fighter. Fast sustained turns with responsive canards.','#9afade',
+ [310,1.49,1.28,.76,1.21],[10.2,-5.86,0,11.48,1.5,-1.1,8,18.3],[0x3e586b,0x849caa,0xcae7e4,0xfff7d0,0x405f75,0xe22f41,0xffda62]),
+ series('su57','SU-57','FELON','SUPER MANEUVERABLE','Wide engine spacing and canted fins. Strongest post-stall authority.','#96ceff',
+ [338,1.37,1.21,.71,1.36],[13.75,-6.14,3.53,11.96,1.48,-1.42,8.8,19.3],[0x223a5c,0x4777a2,0x7ec5eb,0xe2f9f3,0x234674,0xe6464d,0xeefaff]),
+ series('a10','A-10','THUNDERBOLT','GROUND ATTACK','High mounted engines and a broad straight wing. Built for slow passes.','#b6db82',
+ [212,1.19,1.09,1.4,.75],[16.48,-2.32,3.68,9.72,1.75,1.05,11.2,15.25],[0x252e37,0x52604e,0x8b9965,0xe0df9f,0x314642,0xf4823c,0xffda84]),
+ series('sr71','SR-71','BLACKBIRD','RECONNAISSANCE','Fastest jet in the roster. Plan wide turns and long approaches.','#ff8c62',
+ [349,1.58,.72,1.34,.68],[13.4,-8.55,7.01,11.61,1.74,-1.5,5.2,21.35],[0x131322,0x242538,0x3c415f,0x707591,0x191b2d,0xff532c,0xffb587])
+);
+for(const jet of fleet){
+ jet.engineY=jet.id==='a10'?2.52:0;jet.agility??=jet.turn;
+ jet.closed=['j20','f35','su57','sr71'].includes(jet.id)
+}
 let equipped=0;
 try{equipped=max(0,fleet.findIndex(p=>p.id===localStorage.getItem('patrol.airframe')))}catch{}
 let airframe=fleet[equipped],hangar=false,preview=equipped,returnToSky=false;
@@ -2115,6 +2214,7 @@ function articulate(){
 }
 function loadoutOffset(k){return airframe.offset+(airframe.id==='f14'&&k>1?1.37:0)}
 function station(k){return at(P,axes,airframe.ports[k],railHeightFor(airframe,k),-1.2+loadoutOffset(k))}
+
 
 // Last Light. Flight, mission and free-roam clocks all use simulation time.
 let briefing=false, paused=false, sortie=null, tracking=false;
@@ -2355,7 +2455,7 @@ function updateBrief(){
  let best=0;
  try{best=Number(localStorage.getItem(recordKey()))||0}catch{}
  const item=tour();
- $('record').textContent=tr('V10.0   /   '+(best?'BEST '+best:'PATROL'));
+ $('record').textContent=tr('V11.0   /   '+(best?'BEST '+best:'PATROL'));
  $('opName').textContent=tr('OP. 0'+(sector+1)+'  /  '+item.sector);
  $('opTime').textContent=tr((best&&innerWidth<=550?'BEST '+best:missionClock(item.seconds)+(sector===2?' +7S':'  /  SOLO')));
  $('briefText').textContent=tr(item.text);$('practice').hidden=sector!==3;
@@ -2484,6 +2584,7 @@ function radio(who,message,duration=3.1){
  if(!sortie||duel.complete)return;
  $('actor').textContent=tr(who);$('actor').style.color=who==='EMBER'?'#ff906a':who==='LARK 2'?'#90ebff':'#a1ffcf';
  $('words').textContent=tr(message);$('radio').hidden=false;sortie.radioOff=time+duration;
+ speak11(tr(message),message.startsWith('Missile inbound'));
  beep(who==='EMBER'?328:830,.065)
 }
 function deployWave(n){
@@ -3035,6 +3136,7 @@ const WIN=5, callsigns=['KITE','ONYX','ECHO'];
 let duel=null, freeFlight=null;
 const unit=v=>scale(v,1/max(.00001,hypot(...v)));
 function clearSky(){
+ resetAcro();
  cinema.end=null;cinema.load=cinema.shake=0;
  resetInput();rails.fill(0);magazine();
  for(const a of [tracers,smoke,hits,shots,...paths])a.length=0;
@@ -3067,6 +3169,7 @@ function toMode(fight){
  $('finish').hidden=true;$('notice').hidden=true;focusFlight()
 }
 function resetPilot(first){
+ $('acroTouch').hidden=true;
  const b=duel,oldView=mode;
  clearSky();b.bolts.length=0;b.down=0;b.life=100;b.sting=0;b.protect=time+(first?2.3:3.2);b.marker=0;
  b.dodgeUntil=0;b.redFlash=0;b.rivals.length=0;
@@ -3125,7 +3228,7 @@ function resultScreen(){
  $('resultScore').textContent=tr('YOU  '+b.points+'  /  '+b.losses+'  CPU');
  $('notice').hidden=true;$('finish').hidden=false
 }
-function piloting(){return !(link.active&&link.delay>0)&&!briefing&&!paused&&(!duel||!duel.down&&!duel.complete)}
+function piloting(){return !returnTrip&&!review&&!(link.active&&link.delay>0)&&!briefing&&!paused&&(!duel||!duel.down&&!duel.complete)}
 function makeRival(index,opening){
  const side=[0,-1,1][index],turn=side||((duel.round%2)?-1:1);
  const a=basis(yaw,0,0);
@@ -3283,6 +3386,7 @@ function hitRival(a,b,points){
   if(!r.hp){
    r.dead=time+4.65;r.trail.length=0;burst(r.p);duel.points++;
    if(sortie?sortie.stage===2&&sortie.cleared+1===ops[2].names.length:duel.points>=WIN)finalPass(r);
+   else if(!sortie||!sortie.transition)cutIn(r,a,b,points>=35);
    if(sortie){missionKill(r);return true}
    scoreHUD();say(r.name+' DOWN  +1',1.12);beep(907,.15);
    if(duel.points>=WIN)finishMatch()
@@ -3297,6 +3401,7 @@ function loseLife(damage=sortie?7:14){
  const b=duel;if(!piloting()||time<b.protect||time<b.dodgeUntil||time<b.sting)return;
  cinema.shake=1.65;b.sting=time+.28;b.life=max(0,b.life-damage);b.redFlash=time+.22;
  scoreHUD();noiseBurst(.18,.54,190);beep(143,.14);
+ if(advanced&&b.life>0&&b.life<=30&&b.life+damage>30)speak11(bi('引擎受损，建议返航。',''),true)
  if(!b.life){
   b.losses++;b.down=time+2.4;
   burst(P);resetInput();scoreHUD();b.bolts.length=0;
@@ -3567,6 +3672,7 @@ function switchView(){
 function barrel(){
  if(!piloting()||onDeck())return;
  takeControl();
+ if(rollTime<0)acro.spinDir=1;
  if(rollTime<0){rollTime=0;if(link.active)netSend('roll');if(duel)duel.dodgeUntil=time+(link.active?.52:.66)}
 }
 function fire(){
@@ -3642,12 +3748,13 @@ function freezeShot(m,p,hit){
  m.p=p.slice();m.stop=time+(hit?.29:.12);m.hit=hit
 }
 function finalPass(r){
- if(reducedMotion.matches)return;
+ if(!replays||reducedMotion.matches)return;
  const toward=plus(r.p,P,-1);
  cinema.end={at:time,p:r.p.slice(),heading:atan2(toward[0],toward[2]),victim:r}
 }
 function reelSpeed(){
  if(link.active)return 1;
+ if(review)return .35;
  if(cinema.end&&duel?.complete&&!reducedMotion.matches)return .34;
  return following()&&!reducedMotion.matches ? .36 : 1
 }
@@ -3763,9 +3870,9 @@ function damageTrail(){
  const root=at(P,axes,-x*.62,.42,z*.72);
  vapor(root,1.26,1.44+.34*sin(time*64),1,[-7,9,1]);
  if(hurt===2){
-  const nozzle=at(P,axes,-airframe.engine,.57,-airframe.tail);
+  const nozzle=at(P,axes,-airframe.engine,.57+airframe.engineY,-airframe.tail);
   vapor(nozzle,.94,1.6,1,[0,14,0]);
-  vapor(nozzle,.17,.29,3,[sin(time*55)*15,17,-22])
+  if(!advanced||!airframe.engine)vapor(nozzle,.17,.29,3,[sin(time*55)*15,17,-22])
  }
 }
 function wingEffects(){
@@ -3778,14 +3885,15 @@ function wingEffects(){
    ribbon(root,tip,g*(1.5-t*.58),.06,0xfffbe8,.23+g*.39)
   }
  }
- if(damageLevel()!==2)return;
- const p=at(P,axes,-airframe.engine,.78,-airframe.tail+1);
+ if(damageLevel()!==2||advanced&&airframe.engine)return;
+ const p=at(P,axes,-airframe.engine,.78+airframe.engineY,-airframe.tail+1);
  for(let j=0;j<5;j++){
   let k=j*.21;
   ribbon(at(p,axes,.4*sin(j),k,0),at(p,axes,sin(36*time+j),2+sin(j+21*time),-11+6*k+2*sin(time*47+j)),1.6-k,.09,k>.62?0xfff1aa:k>.25?0xff9e21:0xff391b)
  }
 }
 function skipFinal(){
+ if(review){endReplay();focusFlight();return}
  if(!cinema.end||!duel?.complete)return;
  duel.reveal=time;resultScreen()
 }
@@ -3981,7 +4089,7 @@ function deckHUD(){
  if(isCN)cnDraw(ctx,(x<0?'左偏 ':'右偏 ')+abs(x).toFixed(1)+' 米 / 起落架放下',cx,y+10,'#fff2cb',10,g*2+10);else label((x<0?'L ':'R ')+abs(x).toFixed(1)+' M   /   GEAR DOWN',cx,y+7,'#fff2cb')
 }
 function undercarriage(){
- const m=sortie;
+ const m=returnTrip?{deck:'launch'}:sortie;
  if(m.deck==='launch'&&P[2]>235||m.deck==='wave'&&P[1]>79)return;
  const p=(x,y,z)=>at(P,axes,x,y,z);
  for(let side of [-1,0,1]){
@@ -4109,8 +4217,336 @@ function flotilla(){
   ribbon([x,1,z-80],[x,1,z-349],10,34,0x9ed8da,.59)
  }
 }
+
+// Nose attitude can leave the velocity vector during a maneuver. Ground clearance
+// is still computed from the path of the aircraft, including during a cobra.
+const moveNames={snap:bi('快速侧翻','SNAP ROLL'),cobra:bi('眼镜蛇','COBRA'),stall:bi('过失速转向','POST STALL'),break:bi('高过载急转','HIGH G')};
+const acro={};
+let returnTrip=null,review=null,lastSpeech=null;
+function resetAcro(){
+ Object.assign(acro,{energy:100,move:null,cool:0,aoa:0,spinDir:1,shock:0,sonic:false,stress:0,taps:{},lastVoice:0,lastRepair:-90,traceTime:-1});
+ review=null;returnTrip=null;$('acroTouch').hidden=true;delete screenEl.dataset.service;
+ stopRadio()
+}
+function stopRadio(){
+ if(lastSpeech){try{speechSynthesis.cancel()}catch{}lastSpeech=null}
+}
+function speak11(line,urgent=false){
+ if(!isCN||!voice11||!soundOn||!('speechSynthesis'in window)||document.hidden||paused||!line)return;
+ try{
+  const voice=speechSynthesis.getVoices().find(v=>v.localService&&/^zh[-_](CN|Hans)/i.test(v.lang));
+  if(!voice||(!urgent&&lastSpeech&&speechSynthesis.speaking))return;
+  stopRadio();
+  const u=lastSpeech=new SpeechSynthesisUtterance(line.replace(/LARK/g,'云雀').replace(/EMBER/g,'余烬').replace(/ATLAS/g,'阿特拉斯'));
+  u.lang=voice.lang;u.voice=voice;u.rate=1.13;u.pitch=.92;u.volume=.64;
+  u.onend=u.onerror=()=>{if(lastSpeech===u)lastSpeech=null};
+  speechSynthesis.speak(u)
+ }catch{}
+}
+function stunt(id,side=0){
+ if(!advanced||!piloting()||onDeck()||returnTrip||review||acro.move||rollTime>=0||time<acro.cool)return;
+ const agility=airframe.agility;
+ const cost=round(({cobra:33,stall:46,break:29,snap:14})[id]/sqrt(agility));
+ if(acro.energy<cost){toastWeapon(bi('能量不足 · 平飞恢复','LOW ENERGY / LEVEL OUT'));beep(162,.11);return}
+ takeControl();acro.energy-=cost;
+ const sign=side||Math.sign((+keys.has('right'))-(+keys.has('left')))||Math.sign(abs(controlX)>.12?controlX:turnRate)||1;
+ const duration=id==='snap'?.51*airframe.roll:id==='cobra'?1.31:id==='stall'?1.59:1.03;
+ acro.move={id,sign,start:time,duration,origin:yaw};acro.cool=time+duration+.37;
+ if(id==='snap'){barrel();acro.spinDir=sign}
+ else if(duel){duel.dodgeUntil=max(duel.dodgeUntil,time+.41);if(link.active)netSend('roll')}
+ noiseBurst(.4,.29,380)
+}
+function gesture(key){
+ if(!advanced||onDeck())return;
+ const now=performance.now(),t=acro.taps;
+ if(['down','left','right'].includes(key)){
+  if(t[key]!=null&&now-t[key]<310){delete t[key];stunt(key==='down'?'cobra':'snap',key==='left'?-1:1)}
+  else t[key]=now
+ }
+ if((key==='brake'||key==='boost'||key==='up')&&keys.has('brake')){
+  if(keys.has('boost'))stunt('stall');else if(keys.has('up'))stunt('break')
+ }
+}
+function controls11(dt,turn,want,boost){
+ const a=acro,j=airframe,hurt=damageLevel();
+ if(!advanced||!piloting())return [turn,want];
+ const m=a.move;
+ if(m){
+  const u=clamp((time-m.start)/m.duration),k=sin(PI*u),s=m.sign;
+  if(m.id==='snap'){turn=s*.78*k;want=pitch}
+  if(m.id==='cobra'){a.aoa=k*k*1.68;want=.1*k;turn*=.28;speed*=Math.exp(-dt*2.8*k)}
+  if(m.id==='stall'){a.aoa=k*.81;turn=s*(2.27+j.agility*.91)*k;want=.16*k;speed*=Math.exp(-dt*2.45*k)}
+  if(m.id==='break'){turn=s*2.57*j.turn*(.55+.45*k);want=.26*k;speed*=Math.exp(-dt*k*.9)}
+  if(u>=1){a.move=null;a.aoa=0}
+ }else{
+  const demand=clamp((abs(turnRate)-.56)*1.25);
+  a.energy=clamp(a.energy+dt*((8.9+boost*8.6)*j.response*(1-.79*demand)-demand*10/j.agility),0,100);
+  turn*=.65+.35*clamp(a.energy/29);speed*=Math.exp(-dt*demand*.15);
+ }
+ if(hurt){
+  turn=turn*(hurt===1?.88:.78)-(.068*hurt);
+  speed*=Math.exp(-dt*(hurt===2?.49:.12));
+  if(hurt===2)thrust=min(thrust,j.engine?.58:.42)
+ }
+ speed=max(54,speed);return [turn,want]
+}
+function flow11(dt,under){
+ const a=acro;
+ const mach=speed/280;
+ if(!a.sonic&&mach>=1){
+  a.sonic=true;a.shock=.9;noiseBurst(.67,.89,165);noiseBurst(.22,.5,540);
+  if(!reducedMotion.matches)cinema.shake=1.4
+ }
+ if(mach<.94)a.sonic=false;
+ a.shock=max(0,a.shock-dt);
+ a.stress=mix(a.stress,clamp((abs(gLoad)-4.8)/3.6),1-Math.exp(-dt*3.4));
+ if(a.stress>.44&&time>a.lastVoice&&soundOn){a.lastVoice=time+1.1;breath11()}
+ if(duel&&replays&&!link.active&&!duel.complete&&time>a.traceTime){
+  a.traceTime=time+.032;
+  for(const r of duel.rivals)if(!r.dead){
+   const trail=r.tape??=[];trail.push({p:r.p.slice(),axes:r.axes,t:time});
+   if(trail.length>19)trail.shift()
+  }
+ }
+}
+function breath11(){
+ if(!audio||!soundOn)return;
+ const now=audio.currentTime;
+ for(let n=0;n<2;n++){
+  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),amp=audio.createGain();
+  src.buffer=noiseBuffer;src.connect(filter);filter.type='bandpass';filter.Q.value=1.9;
+  const t=now+n*.43;filter.frequency.setValueAtTime(n?810:460,t);filter.frequency.linearRampToValueAtTime(n?460:1140,t+.36);
+  amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(n?.15:.28,t+.11);amp.gain.linearRampToValueAtTime(.001,t+.39);
+  filter.connect(amp);amp.connect(master);src.start(t,n*.51,.4)
+ }
+}
+function cone11(){
+ if(!acro.shock||briefing||onDeck()||returnTrip)return;
+ const k=1-acro.shock/.9,opacity=sin(PI*sqrt(k)),R=airframe.span*(.88+k*1.14);
+ for(let i=0;i<38;i++){
+  const t=i*TAU/38,f=sin(54*t+time*20)*.06+1,z=3-k*23;
+  const pt=(a,r,d)=>at(P,axes,cos(a)*r,sin(a)*r*.83,z+d);
+  const p=pt(t,R*f,-5),q=pt(t+TAU/38,R*f,-5);
+  poly([pt(t,3,5),p,q,pt(t+TAU/38,3,5)],0xfff9df,opacity*.23);
+  ribbon(p,q,1.6,1.9,0xe7fbff,opacity*.83);
+  ribbon(p,pt(t,R*1.22,-13-4*sin(17*t)),1.45,.08,0xfff5e0,opacity*.6)
+ }
+}
+function spray11(){
+ const k=clamp((speed-142)/146)*clamp((30-P[1])/16);
+ if(!k)return;
+ for(const s of [-1,1])for(let j=0;j<3;j++){
+  const p=at(P,basis(yaw,0,0),s*(6+4*j),-P[1]+1,-9-5*j);
+  vapor(p,.52+.41*k,3+k*4,2,at([0,0,0],basis(yaw,0,0),s*(22+32*k+15*Math.random()),(36+Math.random()*55)*k,-21))
+ }
+}
+function instruments11(){
+ const a=acro,hurt=damageLevel(),cx=DW>>1,cy=DH>>1;
+ if(returnTrip){serviceHUD();return}
+ const touch=$('acroTouch');
+ touch.hidden=(!advanced&&(!duel||duel.life>=100||link.active))||!piloting()||onDeck()||!!cinema.kind;if(touch.dataset.mode!==String(advanced)){touch.dataset.mode=String(advanced);for(const b of touch.children)if(b!==touch.lastChild)b.hidden=!advanced}
+ touch.lastChild.hidden=link.active||!duel||duel.life>=100;
+ if(!piloting()||onDeck()||cinema.kind||orbit.blend>.5)return;
+ if(a.stress>.05&&!reducedMotion.matches){
+  for(let n=0;n<6;n++){const d=round(n*DH*.035);ctx.strokeStyle='rgba(16,10,34,'+(.195*a.stress)+')';ctx.lineWidth=DH*.079;
+   ctx.strokeRect(d,d,DW-d*2,DH-d*2)}
+ }
+ if(hurt===2&&views[2]>.56){
+  const x=round(DW*.16),y=round(DH*.36);
+  for(let i=0;i<9;i++){
+   let u=x,v=y;
+   for(let j=0;j<4;j++){
+    const f=i*2.41+sin(i+j)*.36,tx=u+cos(f)*(6+4*j),ty=v+sin(f)*(6+j*4);
+    line(u+1,v,tx+1,ty,'#272742bb');line(u,v,tx,ty,'#f5f7f2cc');
+    if(j===2)line(tx,ty,tx+sin(f)*11,ty-cos(f)*11,'#c0e3f6c9');
+    u=tx;v=ty
+   }
+  }
+  box(0,0,DW,3,'#ff6747');box(0,DH-3,DW,3,'#ff6747')
+ }
+ if(!advanced&&!a.shock&&!hurt)return;
+ const y=round(DH*(views[2]>.55?.61:.752)),w=DW<340?52:66;
+ if(advanced){
+  box(cx-w,y,w*2,17,'#10172de6');
+  label('EN '+round(a.energy),cx-w+16,y+4,'#b8fff0');
+  label('M '+(speed/280).toFixed(2),cx+w-18,y+4,a.sonic?'#ffca67':'#d7f6ff');
+  label(gLoad.toFixed(1)+' G',cx,y+4,gLoad>5?'#ff875a':'#ffe9b5');
+  for(let j=0;j<20;j++)box(cx-w+3+j*(w*2-5)/20,y+11,floor((w*2-5)/20)-1,3,a.energy>j*5?a.energy<28?'#ff744d':j>=15?'#b5fdff':'#67e7be':'#354461')
+ }
+ const msg=a.move?moveNames[a.move.id]:a.shock?bi('突破音障','SUPERSONIC'):hurt&&!link.active?(hurt===2?bi('引擎受损','ENGINE'):bi('机翼受损','WING'))+bi(' · R 返航',' / R RTB'):'';
+ if(msg)cnBadge(ctx,msg,cx,y-10,hurt?'#ffab76':'#a2fff1',w,10)
+}
+
+
+// Solo service is a timed sortie cutaway. Restore the combat position and
+// continue the existing encounter rather than respawning or discarding enemies.
+function returnHome(){
+ if(!duel||link.active||onDeck()||!piloting()||duel.life>=100||returnTrip||review)return;
+ if(time-acro.lastRepair<45){toastWeapon(bi('地勤准备中 ','SERVICE IN ')+Math.ceil(45-time+acro.lastRepair)+' s');return}
+ if(sortie?.transition)return;
+ resetInput();stopRadio();setShotClass('');
+ const sea=regionId===3;
+ let base=26;
+ if(!sea){
+  for(let z=-420;z<=420;z+=9)for(let x=-60;x<=60;x+=16)base=max(base,height(x,z)+5)
+ }
+ returnTrip={elapsed:0,sea,base,P:P.slice(),yaw,pitch,bank,axes:basis(yaw,pitch,bank),speed,views,thrust,clearance,mode,blend,source};
+ acro.aoa=0;acro.move=null;spin=0;rollTime=-1;acro.stress=acro.shock=0;
+ screenEl.dataset.service='on';$('acroTouch').hidden=true;
+ speak11(bi('收到，返航补给。',''),true);serviceStep(0)
+}
+function serviceStep(dt){
+ const f=returnTrip,t=f.elapsed+=dt;
+ if(t>=6.6){
+  ({P,yaw,pitch,bank,axes,speed,views,thrust,clearance,mode,blend,source}=f);
+  returnTrip=null;delete screenEl.dataset.service;acro.lastRepair=time;
+  duel.protect=time+1.6;if(sortie){sortie.end-=6.6;sortie.start-=6.6}
+  resetInput();beep(745,.13);return
+ }
+ const q=clamp(t/2.58),r=clamp((t-4.52)/2.08);
+ P=[0,f.base+3.7+52*(1-q)**2+66*r**3,-318*(1-q)**1.5+340*r**1.7];
+ yaw=bank=0;pitch=-.09*(1-q)+.26*r;axes=basis(yaw,pitch,0);clearance=P[1]-f.base;
+ speed=176*(1-q)+231*r;thrust=.09*(1-q)+sqrt(r);views=[0,1,0];
+ if(t>=4.36&&!f.done){
+  f.done=true;duel.life=100;acro.energy=100;rails.fill(0);magazine();scoreHUD();
+  if(sortie){sortie.reload=0;sortie.flareAt=0}
+  beep(980,.17);speak11(bi('维修完成，准备起飞。',''))
+ }
+}
+function serviceView(){
+ const t=returnTrip.elapsed,k=sin(PI*clamp((t-1.1)/4.4)),offset=.29+1.34*k;
+ lens=H*.93*clamp(W/H/1.3,.51,1);
+ aimCamera(plus(P,[-54*sin(offset),15+12*k,-58*cos(offset)]),plus(P,[0,1,6]),0)
+}
+function serviceHUD(){
+ const f=returnTrip,cx=round(DW/2),y=round(DH*.84),w=min(104,cx-8);
+ const title=f.elapsed<2.58?(f.sea?bi('子午线号 · 着舰','MERIDIAN / TRAP'):bi('前线机场 · 降落','FIELD / LANDING')):!f.done?bi('地勤维修 · 补充弹药','REPAIR / REARM'):bi('维修完成 · 重新升空','CLEARED FOR TAKEOFF');
+ box(cx-w,y-11,w*2,26,'#12172ef2');cnDraw(ctx,title,cx,y,'#ffdda4',12,w*2-10);
+ box(cx-w+4,y+8,w*2-8,3,'#344058');box(cx-w+4,y+8,(w*2-8)*clamp((f.elapsed-2.58)/1.78),3,'#6ff2c9');
+ box(0,0,DW,13,'#10162b');box(0,DH-13,DW,13,'#10162b')
+}
+function runway(){
+ const y=returnTrip.base;
+ function strip(x,z,w,d,c,h=0){poly([[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+d],[x,y+h,z+d]],c)}
+ function block(x,z,w,d,h,c){
+  strip(x,z,w,d,c,h);
+  for(const [a,b,u,v] of [[x,z,x+w,z],[x,z,x,z+d],[x+w,z,x+w,z+d],[x,z+d,x+w,z+d]])poly([[a,y-145,b],[u,y-145,v],[u,y+h,v],[a,y+h,b]],a===u?0x3e4254:0x545d74)
+ }
+ block(-58,-415,116,830,0,0x6b6a78);strip(-24,-410,48,820,0x41485d,.08);
+ for(let z=-393;z<=391;z+=31){
+  strip(-.68,z,1.36,14,0xffedc7,.18);
+  for(const side of [-1,1]){strip(21*side,z,1,31,0xffc471,.17);puff([side*25,y+.53,z],.74,0x88ffff)}
+ }
+ for(let z=-244;z<300;z+=80){
+  block(30,z,27,55,12,0xb8b9c6);strip(32,z+2,21,42,0x7f879d,12.05);
+  block(-49,z,19,33,7,0xc49771);
+  for(let i=0;i<4;i++)block(-48+i*4,z-1,3,1,5,0x243958)
+ }
+ for(let s of [-1,1])for(let j=0;j<6;j++)strip(s*(3+j*3),-123,1.65,27,0xffecdc,.2);
+ block(34,51,14,14,31,0xd0c3a4);block(30,48,20,20,34,0x55697b)
+}
+
+
+// Keep a short strip of actual positions and attitudes, not full-size video frames.
+function cutIn(r,a,b,weaponHit){
+ if(!replays||link.active||reducedMotion.matches||following()||!r.tape?.length||review||returnTrip)return;
+ const tape=r.tape.slice(-13);tape.push({t:time,p:r.p.slice(),axes:r.axes});
+ const span=time-tape[0].t;if(span<.09)return;
+ review={r,tape,span,elapsed:0,dir:unit(plus(b,a,-1)),weaponHit,impact:b.slice(),center:r.p.slice()};
+ setShotClass('final');$('acroTouch').hidden=true
+}
+function replayDraw(){
+ const f=review,t=f.elapsed-f.span,frames=f.tape;
+ let target=f.center,frame=frames[frames.length-1];
+ if(t<0){
+  const at=frames[0].t+f.elapsed,k=max(1,frames.findIndex(a=>a.t>=at)),p=frames[k-1],q=frames[k];
+  const factor=clamp((at-p.t)/max(.001,q.t-p.t));target=plus(p.p,plus(q.p,p.p,-1),factor);
+  frame={axes:p.axes.map((a,i)=>unit(plus(a,plus(q.axes[i],a,-1),factor)))}
+ }
+ const ang=f.r.y+.97+f.elapsed*.99;
+ lens=H*.93*clamp(W/H/1.21,.5,1);
+ aimCamera(plus(target,[sin(ang)*99,26-16*f.elapsed,cos(ang)*99]),target,-.09+.16*f.elapsed);
+ if(regionId===3)flotilla();
+ if(t<0){
+  rivalPlane({...f.r,p:target,axes:frame.axes,trail:[],flash:0});
+  const point=plus(f.impact,f.dir,t*(f.weaponHit?586:1020));
+  ribbon(point,plus(point,f.dir,-41),1.43,.18,0xff8a41);puff(point,1.66,0xffecad)
+ }else{
+  const r=f.r;
+  rivalPlane({...r,p:plus(target,r.axes[2],t*65),axes:basis(r.y,r.pitch-t,r.bank+t*7),trail:[],flash:0});
+  const R=4+sin(t*4)*19;
+  for(let j=0;j<24;j++){
+   const a=j*2.4,p=at(target,cam,R*.84*sin(a),R*.74*cos(a)+t*12,sin(j)*R*.55);
+   puff(p,R*(.35+j%3*.08),t>.31?0x563445:j%3?0xf35e35:0xffb745);
+   ribbon(p,plus(p,plus(p,target,-1),t*6),1.4,.15,j%2?0xffdf86:0x372236)
+  }
+  puff(plus(target,cam[2],-R*.92),R*(1-t*1.6),0xffe394)
+ }
+}
+function replayHUD(){
+ const f=review;box(0,0,DW,20,'#11162a');box(0,DH-21,DW,21,'#11162a');
+ cnDraw(ctx,bi('击落回放','REPLAY')+'   /   '+f.r.name,10,10,'#ffce81',11,DW-95,'left');
+ label('0.35X',DW-24,7,'#a2f5e7');box(10,DH-6,(DW-20)*clamp(f.elapsed/(f.span+.47)),2,'#8ee9db');
+ cnDraw(ctx,bi('按空格跳过','SPACE TO SKIP'),DW/2,DH-14,'#c6d9eb',10,DW-14)
+}
+function endReplay(){review=null;setShotClass('');prev=0}
+
+
+// 11.0 · Break Limit. Settings remain per-browser and never enter a room code.
+function bi(zh,en){return isCN?zh:en}
+let advanced=false,voice11=true,replays=true;
+try{advanced=localStorage.getItem('patrol.advanced')==='1';voice11=localStorage.getItem('patrol.comms')!=='0';replays=localStorage.getItem('patrol.replays')!=='0'}catch{}
+function preferenceUI(){
+ $('tune').innerHTML=bi('操控 · ','Flight · ')+(advanced?bi('进阶','Pro'):bi('标准','Classic'))+'<kbd>I</kbd>';
+ const options=[['simple',bi('标准操控','Classic'),!advanced],['expert',bi('进阶操控','Advanced'),advanced],['film11',bi('单机回放','Solo replay'),replays],['speak11',bi('中文电台','Chinese radio'),voice11]];
+ for(const [id,txt,on] of options){
+  $(id).textContent=txt+(id.endsWith('11')?'  '+(on?bi('开','ON'):bi('关','OFF')):'');
+  $(id).setAttribute('aria-pressed',String(on))
+ }
+ $('modeNote').textContent=advanced?bi('转弯和特技会消耗能量。平飞或加力可恢复，机翼和引擎受损会影响操控。','Hard turns and stunts cost energy. Fly straight or boost to recover. Damage affects handling.'):bi('保留原版飞行手感与自动避障。选择进阶操控后可使用下列机动。','Original handling with terrain avoidance. Choose Advanced to enable these maneuvers.');
+ $('moves11').style.opacity=advanced?'1':'.72';
+ $('speak11').disabled=!('speechSynthesis'in window);
+ $('ruleNote').textContent=bi('触屏有独立机动键。单机受损后可返航维修。中文电台需开启音效和本机中文语音，联机中不播放回放。','Touch includes maneuver buttons. Repair in solo combat. Radio requires sound and a local Chinese voice. No online replays.');
+}
+function preferences(){
+ $('rules11').setAttribute('aria-labelledby','editionTitle');
+ $('editionTitle').textContent=bi('突破极限','BREAK LIMIT');
+ $('close11').ariaLabel=bi('关闭','Close');
+ $('apply11').textContent=bi('返回简报','Return to briefing');
+ for(const [keys,action] of [['S × 2',bi('眼镜蛇机动','Cobra')],['A × 2 / D × 2',bi('快速侧翻','Snap roll')],['Shift + X',bi('过失速转向','Post-stall turn')],['W + X',bi('高过载急转','High-G break')],['R',bi('返航维修 · 单机','Return for repair · solo')]]){
+  const el=document.createElement('div');el.innerHTML='<b>'+keys+'</b><span>'+action+'</span>';$('moves11').append(el)
+ }
+ $('tune').onclick=()=>{$('rules11').showModal();preferenceUI()};
+ $('close11').onclick=$('apply11').onclick=()=>$('rules11').close();
+ $('rules11').onclose=()=>focusFlight();
+ for(const name of ['simple','expert','film11','speak11'])$(name).onclick=()=>{
+  if(name==='speak11')voice11=!voice11;else if(name==='film11')replays=!replays;else advanced=name==='expert';
+  try{
+   for(const [k,v] of [['advanced',advanced],['comms',voice11],['replays',replays]])localStorage.setItem('patrol.'+k,v?'1':'0')
+  }catch{}
+  preferenceUI();beep(610,.06)
+ };
+ for(const [id,title,side] of [['snap',bi('左翻','Roll L'),-1],['snap',bi('右翻','Roll R'),1],['cobra',bi('眼镜蛇','Cobra')],['stall',bi('过失速','Pivot')],['break',bi('急转','High G')],['rtb',bi('返航','RTB')]]){
+  const button=document.createElement('button');button.textContent=title;
+  button.onpointerdown=e=>{e.preventDefault();if(piloting()){if(id==='rtb')returnHome();else stunt(id,side)}};
+  $('acroTouch').append(button)
+ }
+ preferenceUI()
+}
+function page11(i){
+ const page=floor(i/7);
+ for(let k=0;k<fleet.length;k++){
+  const b=fleet[k].button;b.hidden=floor(k/7)!==page;b.setAttribute('aria-keyshortcuts',String(k%7+1))
+ }
+ $('fleetPage').textContent=bi('机群 ','Fleet ')+(page+1)+' / 2  ›';
+ $('fleetPage').title=bi('切换机群 · Tab','Next fleet · Tab')
+}
+function cycleFleet(){previewJet(preview+7);focusFlight()}
+
 function simulate(dt){
  if(paused)return;
+ if(review){review.elapsed+=dt;if(review.elapsed>=review.span+.47)endReplay();return}
+ if(returnTrip){serviceStep(dt);return}
  if(!hangar&&!rackOpen&&!duel?.complete&&!(link.active&&link.delay>0))weatherStep(dt);
  if(briefing){flyby(dt);return}
  if(link.active&&link.delay>0){netStep(dt);return}
@@ -4146,6 +4582,7 @@ function simulate(dt){
  }
  if(manual)turn*=airframe.turn;
  if(brake)turn*=1.29;
+ [turn,want]=controls11(dt,turn,want,boost);
  if(P[1]>2080&&want>0)want*=clamp((2390-P[1])/310);
  turnRate+=(turn-turnRate)*(1-Math.exp(-dt*4.7));yaw=wrap(yaw+dt*turnRate);
  const groundNow=terrain(P);
@@ -4164,7 +4601,7 @@ function simulate(dt){
  pitch+=(max(want,need)-pitch)*(1-Math.exp(-dt*(need>pitch?6.3:3.9)));
  bank+=(clamp(turnRate*1.29,-1.13,1.13)-bank)*(1-Math.exp(-dt*3.9));
  if(rollTime>=0){
-  rollTime+=dt/airframe.roll;spin=ease(clamp(rollTime))*TAU;
+  rollTime+=dt/(airframe.roll*(acro.move?.id==='snap'?.51:1));spin=acro.spinDir*ease(clamp(rollTime))*TAU;
   if(rollTime>=1){spin=0;rollTime=-1}
  }
  let before=P[1];if(piloting())P=plus(P,basis(yaw,pitch,0)[2],speed*dt);
@@ -4175,7 +4612,8 @@ function simulate(dt){
  gLoad=mix(gLoad,clamp(cos(bank+spin)+lateralG+(pitch-previous)/dt*1.84,-3.4,8.9),1-Math.exp(-dt*6));
  cinema.load=mix(cinema.load,clamp((abs(gLoad)-3.35)/2),1-Math.exp(-dt*9));
  cinema.shake=mix(cinema.shake,cinema.load,1-Math.exp(-dt*8));
- axes=basis(yaw,pitch,bank+spin);
+ axes=basis(yaw,pitch+acro.aoa,bank+spin);
+ flow11(dt,under);
  if(duel)tickBattle(dt);
  updateCannon(dt);
  if(piloting()&&time-lastTrail>.024){
@@ -4185,6 +4623,7 @@ function simulate(dt){
   }
   damageTrail();lastTrail=time;
   if(P[1]<21&&under===0){
+   spray11()
    for(let k of [-1,1])vapor(at(P,axes,k*4,-P[1]+2,-7),.47,.52+Math.random()*.41,2,at([0,0,0],axes,k*(16+Math.random()*23),17+Math.random()*18,-17))
   }
  }
@@ -4263,7 +4702,7 @@ function camera(){
  if(map>0&&map<1){if(mapAnchor===null)mapAnchor=wrap(aim);mapAnchor+=wrap(aim-mapAnchor);aim=mapAnchor}else mapAnchor=null;
  heading=aim*(1-map);
  let h=chase*(duel?pitch*(sortie?.94:.83)-(sortie?.155:.11):pitch*.68-.262+show*.096);
- tilt=h+pitch*pit-map*PI*.5;
+ tilt=h+(pitch+acro.aoa)*pit-map*PI*.5;
  lean=bank*(sortie?.31:.17)*chase+(bank+spin)*pit;
  cam=basis(heading,tilt,lean);
  let distance=(mix(sortie?54:62,45,show)+thrust*6)*chase+map*(duel?470:clamp(P[1]*.305,151,243))-pit*5.5;
@@ -4369,7 +4808,7 @@ function model(jetMesh,paint){
 function buildJet(jet){
  const naval=jet.id==='su33',swift=jet.id==='xf31';
  const fox=jet.id==='f14',eagle=jet.id==='f15',bee=jet.id==='fa18',raptor=jet.id==='f22';
- const paint=finishes[jet.paint].tones;
+ const paint=finishes[jet.paint].tones||jet.tones;
  const ink=0x191d34,black=0x24263b,ivory=paint?.[6]??0xffefc8,red=paint?.[5]??0xea4438,gold=paint?.[5]??0xffbd44;
  const [low,side,lit,edge,panel,accent,cap]=paint||(
    naval?[0x254771,0x5895bb,0xa1dded,0xedfaf5,0x356693,0xec3949,0xffebaf]:
@@ -4391,6 +4830,74 @@ function buildJet(jet){
    prev=ring
   }
  }
+ if(jet.tones){
+  const {id,span,tip,engine:E,tail:T,nozzle:N,nose:L,engineY:Y}=jet;
+  const hog=id==='a10',bird=id==='sr71',viper=id==='f16',fat=id==='f35',d=id==='j20',can=id==='j10',fel=id==='su57',single=!E;
+  const B=fat?2.73:fel?3.4:d?2.51:hog?1.58:1.76;
+  const tipFront=hog?2.04:bird?-5.5:d?-3.9:can?-3.09:fel?-2.27:-1.77;
+  const chord=hog?3.55:bird?16.8:can?7.1:d?5.42:fel?7.4:6.16;
+  const back=hog?-1.94:bird?-9.8:d?-9.35:can?-6.06:-6.05;
+  const offset=hog?1.1:bird?3.03:0;
+  const canopy=bird?[0x421d30,0xae4040,0xff9545]:fat||fel?[0x523648,0xb27241,0xffd272]:glass;
+  shell(0,[[L,.025,.025,0],[L*.76,hog?1.32:1.05,hog?1.13:.77,.05,hog?skin:dark],[L*.705,1.26,1.02,.03,hog||can?accent:shade],[8,1.51,1.35,.09,skin],[4,B,1.47,.1,skin],[0,B*1.09,1.52,0,skin],[-5,B*.98,1.24,0,skin],[-T+1,single?N:1,single?N:.82,0,shade],[-T-(single?0:1),single?N:.15,single?N:.19,0,dark]],fat||d||fel?8:12);
+  shell(0,[[11.7+offset,.1,.15,.98],[9.46+offset,.94,1,1.24,dark],[8.1+offset,1.11,1.33,1.49,canopy],[7.77+offset,1.11,1.33,1.49,ink],[5.38+offset,.91,1,1.48,canopy],[4+offset,.86,.64,1.51,dark],[-3,.28,.34,1.3,skin]],10);
+  add([[-.31,2.84,8.2+offset],[.1,2.84,8.2+offset],[.28,2.54,9+offset],[-.13,2.54,9+offset]],ivory);
+  if(hog)shell(-.41,[[16.12,.3,.3,-.46],[12.1,.41,.41,-.46,dark]],7);
+  if(viper||can)shell(0,[[6.46,.01,.01,-1.25],[6.24,1.31,.83,-1.25,dark],[5.96,1.51,.98,-1.16,edge],[-3.9,1.56,1.08,-.57,skin]],10);
+  for(const sign of [-1,1]){
+   const face=(points,c)=>add(points.map(([x,y,z])=>[x*sign,y,z]),c);
+   function panelFoil(x,z,p,u,v,w,h,base,mode=0){
+    const point=([a,b],dh=0)=>[mix(x,u,a),h+dh,mix(mix(z,v,a),mix(p,w,a),b)];
+    const mark=(coords,c,dh=.045)=>face(coords.map(a=>point(a,dh)),c);
+    const list=[[0,0],[1,0],[1,1],[0,1]];
+    mark(list,base,0);mark(list,low,-.37);
+    list.forEach((a,i)=>{const b=list[(i+1)%4];face([point(a),point(b),point(b,-.37),point(a,-.37)],i?panel:edge)});
+    mark([[0,0],[1,0],[1,.08],[0,.034]],edge);
+    mark([[.15,.805],[.93,.76],[.91,1],[.2,.968]],side);
+    mark([[.15,.796],[.93,.751],[.93,.78],[.15,.825]],low,.07);
+    mark([[.88,0],[1,0],[1,1],[.88,.96]],mode===2?panel:accent,.1);
+    if(mode!==1)return;
+    if(fel||fat||d){
+     mark([[.01,.2],[.48,.24],[.48,.34],[.72,.43],[.72,.61],[.56,.53],[.56,.66],[.32,.62],[.32,.38],[.01,.4]],fel?edge:side);
+     mark([[.1,.42],[.37,.4],[.37,.54],[.59,.56],[.59,.68],[.73,.7],[.73,.82],[.37,.73],[.37,.62],[.1,.72]],panel,.084)
+    }else if(!bird){
+     mark([[.08,.14],[.37,.24],[.6,.58],[.38,.47],[.2,.64]],hog?panel:side);
+     mark([[.8,.05],[.84,.05],[.84,.78],[.8,.78]],ivory,.12)
+    }else mark([[.08,.13],[.89,.14],[.89,.18],[.08,.148]],accent,.13);
+    if(!bird)mark([[.64,.3],[.77,.5],[.64,.7],[.7,.5]],accent,.14);
+   }
+   panelFoil(.92,chord,back,span,tipFront,tip,hog?-.31:.11,lit,1);
+   if(d||can)panelFoil(1.32,10.1,4.2,d?6.5:5.3,6.09,4.1,.68,lit);
+   if(!can&&!d&&!bird&&!fat)panelFoil(.72,hog?-7.28:-4.77,-T-1.49,hog?7.64:span*.71,hog?-7.75:-8.4,-T-(hog?1.2:.3),hog?.46:.3,lit,2);
+   if(!hog)panelFoil(.64,bird?19.25:11,-4.5,bird?7.18:fel?5.5:3.57,bird?2.16:4.45,-5.75,.27,side,2);
+   if(!single||sign===1){
+    const inlet=bird?7.15:hog?-2.5:fat?1.48:4.36;
+    if(bird)shell(sign*E,[[12.8,.04,.04,Y],[inlet,.81,.81,Y,dark]],10);
+    shell(sign*E,[[inlet,.04,.04,Y],[inlet-.18,N*.84,N*.85,Y,dark],[inlet-.35,N*1.11,N*1.1,Y,hog?edge:panel],[inlet-1,N*1.21,N*1.18,Y,skin],[-T+3.3,N*1.2,N*1.1,Y,skin],[-T+2.5,N*1.13,N*1.03,Y,shade],[-T+2.15,N*1.11,N,Y,panel],[-T+.29,N,N,Y,dark],[-T,N,N,Y,side]],12);
+    if(hog)panelFoil(1,-2.5,-6.1,3.83,-3.8,-7.7,2.1,side,2);
+    if(!single||viper||can){
+     const x=hog?7.16:bird?E:single?0:fel?4.53:3.49,dx=single?0:bird?-1.91:fel?3.2:hog?0:2.18;
+     const root=hog?.15:single?1.15:1.02,Ht=single?6.03:hog?4.35:fel?3.66:5;
+     const f=(a,b,dy=0)=>[x+b*dx+dy,root+Ht*b,mix(mix(hog?-6.31:-2.91,-T+.24,b),mix(-T-(hog?1.83:0),-T-1.83,b),a)];
+     for(let n of [-.15,.15]){
+      const mark=(points,c,k=1)=>face(points.map(([a,b])=>f(a,b,n*k)),c);
+      mark([[0,0],[1,0],[1,1],[0,1]],bird?low:side);
+      mark([[0,.79],[1,.79],[1,1],[0,1]],accent,1.12);
+      mark([[.14,.22],[.7,.47],[.71,.66],[.14,.37]],edge,1.21);
+      mark([[.15,.47],[.5,.6],[.51,.68],[.15,.54]],accent,1.21)
+     }
+     for(const [u,v,s,t,c] of [[0,0,0,1,edge],[1,0,1,1,panel],[0,1,1,1,accent]])face([f(u,v,-.15),f(s,t,-.15),f(s,t,.15),f(u,v,.15)],c)
+    }
+   }
+   if(fat||d||fel)face([[1.72,.54,6.41],[3.5,.51,4.54],[3.26,-1.21,4.6],[1.49,-1.33,5.72]],ink);
+   if(fat){
+    panelFoil(1,-4,-10.71,7.25,-8.22,-10.62,.2,lit,2);
+    const fx=(u,v)=>[sign*(3.3+v*2.24),.52+5.4*v,mix(-3.4-v*5.4,-10.1-v*1.7,u)];
+    add([fx(0,0),fx(1,0),fx(1,1),fx(0,1)],side);
+    add([fx(0,.8),fx(1,.8),fx(1,1),fx(0,1)].map(p=>[p[0]+sign*.06,p[1],p[2]]),accent)
+   }
+  }
+ }else{
  const nose=naval?20.56:swift?19.4:fox?19.9:eagle?19.65:bee?17.9:18.6;
  if(raptor){
   // Wide, faceted chines merge into a shallow diamond.
@@ -4576,7 +5083,8 @@ function buildJet(jet){
    face([fin(u,v,-.14),fin(s,t,-.14),fin(s,t,.14),fin(u,v,.14)],c)
   }
  }
- if(!raptor)for(let k=0;k<4;k++){
+ }
+ if(!raptor&&!jet.closed)for(let k=0;k<4;k++){
   let x=jet.ports[k],y=railHeightFor(jet,k),z=jet.offset+(fox&&k>1?1.37:0);
   shell(x,[[3.03+z,.01,.01,y],[1.72+z,.28,.28,y,red],[.74+z,.29,.29,y,ivory],[.46+z,.29,.29,y,low],[-5.75+z,.29,.29,y,ivory],[-6.02+z,.3,.3,y,black]],6,k);
   add([[x-.66,y,-5.95+z],[x,y,-4.46+z],[x+.66,y,-5.95+z]],lit,k);
@@ -4602,7 +5110,7 @@ function ribbon(a,b,r,r2,c,op=1){
 function craft(){
  if(cinema.kind||views[2]>.79&&orbit.blend<.52||duel&&duel.down)return;
  let opacity=orbit.blend>=.52?-1:-clamp((.79-views[2])*6);
- if(!hangar){wingEffects();if(onDeck())undercarriage()}
+ if(!hangar){if(!returnTrip){wingEffects();cone11()}if(onDeck()||returnTrip)undercarriage()}
  let light=hangar?at([0,0,0],cam,-.38,.75,-.55):[.356,.63,.69];
  articulate();
  for(let group of airframe.mesh){
@@ -4616,8 +5124,9 @@ function craft(){
   }
   poly(p,c,opacity)
  }
- for(let j of [-1,1]){
-  let atZ=z=>at(P,axes,j*airframe.engine,0,-airframe.tail-.03-z),size=airframe.nozzle/1.32,burn=thrust+.16*sin(time*44+j);
+ for(let j of (airframe.engine?[-1,1]:[0])){
+  let atZ=z=>at(P,axes,j*airframe.engine,airframe.engineY,-airframe.tail-.03-z),size=airframe.nozzle/1.32,burn=thrust+.16*sin(time*44+j);
+  if(!hangar&&advanced&&damageLevel()===2&&j===-1&&!returnTrip){disc(atZ(.23),axes[0],axes[1],1.21*size,1.21*size,0x171b2c,opacity,12);continue}
   for(let [z,r,c] of [[0,1.32,0x19162d],[.09,1.14,0x912c39],[.15,.97,0xff5624],[.2,.71,0xffc241],[.24,.45,0xfffbd5]]){
    if(airframe.id==='f22'){
     const pts=[];for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]])pts.push(plus(plus(atZ(z),axes[0],x*r*1.22),axes[1],y*r*.49));
@@ -4629,7 +5138,7 @@ function craft(){
   for(let [f,r,col,a] of [[1.4,1.51,0xff6126,.28],[1,1.06,0xff5f21,.9],[.74,.79,0xffb933,1],[.54,.53,0xfffee1,1]]){
    let start=plus(atZ(.29+(1.51-r)*.34),cam[2],-1.4*(1.51-r));
    let tip=plus(atZ(l*f),cam[2],-1.3*(1.51-r));
-   ribbon(start,tip,r,.02,col,a)
+   ribbon(start,tip,r*size,.02,col,a)
   }
  }
 }
@@ -4760,7 +5269,8 @@ function treetops(){
  }
 }
 function draw(){
- resize();camera();cursor=0;
+ resize();cursor=0;if(!review){if(returnTrip)serviceView();else camera()}
+ if(review)replayDraw();else if(returnTrip){if(returnTrip.sea)flotilla();else runway();craft()}else
  if(rackOpen)renderExhibit();
  else{if(!hangar){if(regionId===3)flotilla();else if(regionId!==1)treetops();effects();if(duel)arenaGraphics()}craft()}
  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.enable(gl.DEPTH_TEST);gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -5061,9 +5571,10 @@ function cockpit(){
 }
 function instrumentation(){
  ctx.clearRect(0,0,DW,DH);
+ if(review){replayHUD();return}if(returnTrip){serviceHUD();return}
  if(!hangar&&!rackOpen)precipitation();
  if(briefing)return;
- if(cinema.kind||orbit.blend>.5){cineHUD();if(duel)alertOverlay();return}
+ if(cinema.kind||orbit.blend>.5){$('acroTouch').hidden=true;cineHUD();if(duel)alertOverlay();return}
  if(views[2]>.55){ctx.globalAlpha=ease((views[2]-.55)/.45);cockpit();ctx.globalAlpha=1}
  if(views[0]>.9){
   let x=28,y=duel?87:33;label('N',x,y-16,'#ffefc8',2);line(x,y,x-5,y+12,ice);line(x,y,x+5,y+12,ice);line(x,y,x,y+16,ice)
@@ -5073,6 +5584,7 @@ function instrumentation(){
   circle(x,y,12,ice,false);circle(x,y,2,ice)
  }
  if(onDeck())deckHUD();else if(duel){battleHUD();alertOverlay()}
+ instruments11();
  $('hints').classList.toggle('pit',views[2]>.5);
  $('gunKey').classList.toggle('lit',spaceHeld||touchGun||time<flashUntil+.12&&flashUntil>0);
  $('viewKey').classList.toggle('lit',blend<1);
@@ -5121,7 +5633,7 @@ function noiseBurst(d,pitchGain,hz){
 }
 $('sound').onclick=e=>{
  focusFlight();
- try{if(!audio)audioInit();audio.resume();soundOn=!soundOn;master.gain.setTargetAtTime(soundOn ? ((paused||duel?.complete) ? .1 : .68) : 0,audio.currentTime,.035);speaker(soundOn);beep(760,.13)}
+ try{if(!audio)audioInit();audio.resume();soundOn=!soundOn;master.gain.setTargetAtTime(soundOn ? ((paused||duel?.complete) ? .1 : .68) : 0,audio.currentTime,.035);speaker(soundOn);beep(760,.13);if(!soundOn)stopRadio();else if('speechSynthesis'in window)speechSynthesis.getVoices()}
  catch{$('sound').querySelector('span').textContent=tr('NO AUDIO')}
 };
 function active(){return !!ground&&!!fb&&!document.body.classList.contains('loading')}
@@ -5224,6 +5736,10 @@ function flightKey(e){
 }
 window.addEventListener('keydown',e=>{
  if(!active()||e.altKey||e.metaKey||e.ctrlKey)return;
+ if($('rules11').open)return;
+ if(briefing&&!hangar&&!rackOpen&&!atlasOpen&&$('network').hidden&&e.code==='KeyI'){e.preventDefault();if(!e.repeat)$('tune').click();return}
+ if(review){if(['Space','KeyV','Enter','Escape'].includes(e.code)){e.preventDefault();endReplay()}return}
+ if(returnTrip){e.preventDefault();return}
  if(!$('network').hidden){
   if(e.code==='Escape'){e.preventDefault();netLeave()}
   else if(e.code==='Enter'&&e.target=== $('netCode')){e.preventDefault();netJoin(false)}
@@ -5268,6 +5784,7 @@ window.addEventListener('keydown',e=>{
  if(paused){if(action==='start')pauseFlight(false);return}
  if(action==='battle'){if(duel&&!sortie)leaveMatch();else beginMatch();return}
  if(action==='rematch'||action==='start'){
+  if(action==='rematch'&&duel&&!duel.complete){returnHome();return}
   if(duel?.complete)(sortie?newMission(sortie.training):beginMatch());return
  }
  if(!piloting())return;
@@ -5276,7 +5793,7 @@ window.addEventListener('keydown',e=>{
  else if(action==='missile'){cinema.hold=true;fire()}
  else if(action==='target')changeTarget();
  else if(action==='flare')flares();
- else{keys.add(action);takeControl()}
+ else{keys.add(action);takeControl();gesture(action)}
 },true);
 window.addEventListener('keyup',e=>{
  let key=flightKey(e);keys.delete(key);if(key==='missile')cinema.hold=false;
@@ -5284,6 +5801,7 @@ window.addEventListener('keyup',e=>{
  if(key==='gun'){spaceHeld=false;e.preventDefault()}
 },true);
 function resetInput(){
+ acro.taps={};stopRadio()
  clearCamera();viewDrag=null;
  $('switchNote').hidden=true;
  keys.clear();tracking=false;
@@ -5292,7 +5810,7 @@ function resetInput(){
 }
 window.addEventListener('blur',resetInput);
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden&&sortie&&!duel.complete)pauseFlight(true);
+ if(document.hidden&&sortie&&!duel.complete&&!returnTrip){if(review)endReplay();pauseFlight(true)}
  resetInput();if(audio&&soundOn){if(document.hidden)audio.suspend();else audio.resume()}
 });
 scene.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(Error('Graphics interrupted. Reload to fly again.'))});
@@ -5383,6 +5901,9 @@ function renderSwatch(jet,canvas){
 }
 function drawCode(jet,c=$('typeArt')){
  const letters={
+  'J':['00111','00111','00011','00011','11011','11111','01110'],
+  '0':['01110','11111','11011','11011','11011','11111','01110'],
+  '6':['01111','11111','11000','11110','11011','11111','01110'],
   'U':['11011','11011','11011','11011','11011','11111','01110'],
   'X':['11011','11011','01110','00100','01110','11011','11011'],
   '3':['11110','11111','00011','01110','00011','11111','11110'],
@@ -5445,7 +5966,7 @@ function previewJet(i,tone=true){
  preview=(i+fleet.length)%fleet.length;
  const j=airframe=fleet[preview];
  draft={...j.fit};syncFit();
- for(const f of fleet)f.button.setAttribute('aria-pressed',String(f===j));
+ page11(preview);for(const f of fleet)f.button.setAttribute('aria-pressed',String(f===j));
  $('airRole').textContent=tr(j.role);
  $('airCount').textContent=String(preview+1).padStart(2,'0')+' / '+String(fleet.length).padStart(2,'0');
  $('airName').textContent=tr(j.name);
@@ -5454,8 +5975,8 @@ function previewJet(i,tone=true){
  $('useJet').textContent=tr('USE '+j.code);
  drawCode(j);
  const performanceData=[
-  [clamp((j.maxSpeed-188)/153),round(j.maxSpeed*1.94384)+' KT'],
-  [clamp((j.turn-.63)/.56),round(1.19*j.turn/deg)+'°/S'],
+  [clamp((j.maxSpeed-188)/161),round(j.maxSpeed*1.94384)+' KT'],
+  [clamp((j.turn-.63)/.65),round(1.19*j.turn/deg)+'°/S'],
   [clamp((1.54-j.roll)/.80),j.roll.toFixed(2)+' S']
  ];
  for(let i=0;i<3;i++){
@@ -5529,7 +6050,7 @@ function closeHangar(commit=false,internal=false){
 }
 function hangarKey(e){
  const c=e.code||e.key,k=(e.key||'').toLowerCase();
- if(c==='Tab')return;
+ if(c==='Tab'||c==='PageDown'||c==='PageUp'){e.preventDefault();if(!e.repeat)cycleFleet();return}
  if((c==='Space'||c==='Enter'||c==='NumpadEnter')&&e.target?.tagName==='BUTTON'&&e.target.matches(':focus-visible'))return;
  e.preventDefault();
  if(e.repeat)return;
@@ -5539,7 +6060,7 @@ function hangarKey(e){
  else if(c==='ArrowRight'||c==='KeyD'||c==='ArrowDown'){previewJet(preview+1);focusFlight()}
  else if(c==='KeyL'||k==='l')showFinish((draft.paint+1)%finishes.length);
  else if(c==='KeyV'||k==='v')setPose(inspect.view+1);
- else if(/^(Digit|Numpad)?[1-7]$/.test(c)){previewJet(+c.slice(-1)-1);focusFlight()}
+ else if(/^(Digit|Numpad)?[1-7]$/.test(c)){previewJet(floor(preview/7)*7+(+c.slice(-1))-1);focusFlight()}
 }
 function initializeHangar(){
  finishes.forEach((p,i)=>{
@@ -5554,12 +6075,13 @@ function initializeHangar(){
   j.bounds=j.mesh.flatMap(group=>group.points);
   button.type='button';button.className='slot';
   button.setAttribute('aria-label',j.code+' '+tr(j.name));button.setAttribute('aria-keyshortcuts',String(i+1));
-  button.innerHTML='<small>'+(i+1)+'</small><canvas width="76" height="68" aria-hidden="true"></canvas><span class="type">'+j.code+'</span>';
+  button.innerHTML='<small>'+(i%7+1)+'</small><canvas width="76" height="68" aria-hidden="true"></canvas><span class="type">'+j.code+'</span>';
   $('lineup').appendChild(button);
   j.icon=button.querySelector('canvas');renderSwatch(j,j.icon);
   button.onclick=()=>{previewJet(i);focusFlight()}
  }
  updateBadge();$('flightData').onclick=$('openHangar').onclick=openHangar;
+ $('fleetPage').onclick=cycleFleet;
  $('acceptJet').onclick=()=>closeHangar(true);
  $('cancelJet').onclick=()=>closeHangar(false);
  $('look').onclick=()=>{setPose(inspect.view+1);focusFlight();beep(527,.062)};
@@ -5807,7 +6329,7 @@ function netJoin(create){
  const name=$('netName').value.trim().toUpperCase();
  if(!/^[A-Z0-9-]{1,10}$/.test(name)){netStatus('Use 1–10 letters, numbers or dashes.');return}
  try{localStorage.setItem('patrol.callsign',name)}catch{}
- link.code=code;link.hello={create,name,cap:link.cap,plan:presets[sector],jet:equipped,paint:fit().paint,bins:fit().bins||[]};
+ link.code=code;link.hello={create,name,cap:link.cap,plan:presets[sector],jet:equipped<7?equipped:4,model:equipped,paint:fit().paint,bins:fit().bins||[]};
  netBusy(true);netConnect()
 }
 function netConnect(){
@@ -5853,7 +6375,7 @@ function netLobby(){
  for(let i=1;i<=m.cap;i++){
   const p=m.list.find(x=>x.id===i),row=document.createElement('div');
   if(!p)row.className='empty';
-  const values=['0'+i,p?p.name+(i===link.id?' *':''):'OPEN',p?fleet[p.jet].code:'',!p?'–':!p.online?'AWAY':i===m.host?'HOST':p.ready?(isCN?'已准备':'READY'):'WAIT'];
+  const values=['0'+i,p?p.name+(i===link.id?' *':''):'OPEN',p?(fleet[p.model]||fleet[p.jet]).code:'',!p?'–':!p.online?'AWAY':i===m.host?'HOST':p.ready?(isCN?'已准备':'READY'):'WAIT'];
   if(p&&m.result)values[2]=p.score+' PTS';
   ['i','span','em','strong'].forEach((tag,j)=>{const el=document.createElement(tag);el.textContent=j===1&&p?values[j]:tr(values[j]);row.append(el)});
   seats.append(row)
@@ -5905,7 +6427,7 @@ function netFrame(m){
   const [id,life,hp,score,x,y,z,h,pi,bank,speed]=a,info=names.find(p=>p.id===id);
   let r=b.rivals.find(p=>p.id===id);
   if(!r||r.life!==life){
-   const jet={...fleet[info.jet],icon:null,paint:-1};repaint(jet,info.paint);
+   const jet={...(fleet[info.model]||fleet[info.jet]),icon:null,paint:-1};repaint(jet,info.paint);
    r={...makeRival(i,true),id,life,name:info.name,jet,p:[x,y,z],y:h,pitch:pi,bank}
   }
   Object.assign(r,{hp,score,speed,dead:hp?0:1,goal:[x,y,z],aim:[h,pi,bank],stamp:now});
@@ -5928,7 +6450,7 @@ function netStep(dt){
  if(link.delay>0){if(now>=link.sendAt&&link.online){netSend('ping',{at:now});link.sendAt=now+180}return}
  if(now>=link.sendAt&&link.online){
   link.sendAt=now+62;
-  netSend('fly',{a:[...P,yaw,pitch,bank+spin,speed].map(n=>round(n*1000)/1000)})
+  netSend('fly',{a:[...P,yaw,clamp(pitch+acro.aoa,-1.69,1.69),bank+spin,speed].map(n=>round(n*1000)/1000)})
  }
  for(const r of b.rivals){
   if(r.dead)continue;
@@ -5953,8 +6475,8 @@ function netPlane(r){
   }
   poly(p,r.flash>time?0xffffdd:c)
  }
- for(const sign of [-1,1]){
-  const p=at(r.p,r.axes,sign*r.jet.engine,0,-r.jet.tail);
+ for(const sign of (r.jet.engine?[-1,1]:[0])){
+  const p=at(r.p,r.axes,sign*r.jet.engine,r.jet.engineY,-r.jet.tail);
   ribbon(p,plus(p,r.axes[2],-r.speed*.046),1.15,.04,0xff842c);puff(p,1.32,0xffedbb)
  }
 }
@@ -5982,9 +6504,10 @@ function netInit(){
  window.addEventListener('pagehide',()=>{if(link.socket)netLeave()});
 }
 function netInvite(){
+
  const code=location.hash.match(/^#room=([A-HJ-NP-Z2-9]{6})$/i)?.[1];if(code)netOpen(code.toUpperCase())
 }
-netInit();
+preferences();resetAcro();netInit();
 
 boot();
 </script>

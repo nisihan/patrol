@@ -29,7 +29,7 @@ class Match {
  all(obj){for(const p of this.seats.values())if(p.ws)send(p.ws,obj)}
  roster(){
   this.all({t:'lobby',host:this.host,run:this.run,play:this.play,plan:this.plan,cap:this.cap,result:this.result,
-   list:[...this.seats.values()].map(({id,name,jet,paint,bins,ready,score,ws})=>({id,name,jet,paint,bins,ready,score,online:!!ws}))})
+   list:[...this.seats.values()].map(({id,name,jet,model,paint,bins,ready,score,ws})=>({id,name,jet,model,paint,bins,ready,score,online:!!ws}))})
  }
  drop(p,now){
   this.seats.delete(p.id);this.shots=this.shots.filter(s=>s.owner!==p.id&&s.target!==p.id);
@@ -62,11 +62,11 @@ class Match {
    }else if(!this.seats.size)return reject(ws,'Room not found');
    if(this.play)return reject(ws,'Round already started');
    if(this.seats.size>=this.cap)return reject(ws,'Room full');
-   if(!valid(m.jet,7)||!valid(m.paint,6)||!Array.isArray(m.bins)||![0,2].includes(m.bins.length)||!m.bins.every(x=>valid(x,4)))return reject(ws,'Check equipment');
+   if(!valid(m.jet,7)||(m.model!==undefined&&!valid(m.model,14))||!valid(m.paint,6)||!Array.isArray(m.bins)||![0,2].includes(m.bins.length)||!m.bins.every(x=>valid(x,4)))return reject(ws,'Check equipment');
    let id=1;while(this.seats.has(id))id++;
    const name=String(m.name||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,10)||'PILOT'+id;
    if([...this.seats.values()].some(x=>x.name===name))return reject(ws,'Callsign taken');
-   p={id,ws,name,token:crypto.randomUUID(),seen:now,jet:m.jet,paint:m.paint,bins:m.bins,score:0,ready:false};
+   p={id,ws,name,token:crypto.randomUUID(),seen:now,jet:m.jet,model:m.model??m.jet,paint:m.paint,bins:m.bins,score:0,ready:false};
    this.seats.set(id,p)
   }
   send(ws,{t:'seat',id:p.id,token:p.token});this.roster();if(this.play)this.frame(now)
