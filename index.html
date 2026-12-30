@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>巡航 · Patrol 16.10 自由训练</title>
+<title>巡航 · Patrol 16.11 自由训练</title>
 <style>
 *{box-sizing:border-box}
 :root{--ink:#211d38;--ivory:#fff2cb;--coral:#ff835c;--unit:clamp(1px,.16vw,3px)}
@@ -1271,7 +1271,7 @@ body.wrecked #screen>:not(canvas,#crashBanner,#finish,#sound){display:none!impor
 <button class="plate" id="cannon">CANNON</button><button class="plate" id="fire" aria-label="Missile">MSL</button></div>
 <section id="network" aria-label="Online air combat" hidden>
  <div class="order" id="netBox">
-  <div class="twins"><span style="color:#93f4e2">PATROL &nbsp;16.10 &nbsp; / &nbsp; AIRLINK</span><button id="netBack">BACK</button></div>
+  <div class="twins"><span style="color:#93f4e2">PATROL &nbsp;16.11 &nbsp; / &nbsp; AIRLINK</span><button id="netBack">BACK</button></div>
   <h2 id="netTitle">FRIEND MATCH</h2>
   <div id="netMap"><canvas width="96" height="52"></canvas><span></span></div>
   <div id="netSetup">
@@ -1298,7 +1298,7 @@ body.wrecked #screen>:not(canvas,#crashBanner,#finish,#sound){display:none!impor
 <button id="tune" class="plate" type="button" aria-haspopup="dialog"></button>
 <dialog id="rules11">
  <div id="book">
- <div class="edition"><span>PATROL　/　16.10</span><button id="close11" aria-label="Close">×</button></div>
+ <div class="edition"><span>PATROL　/　16.11</span><button id="close11" aria-label="Close">×</button></div>
  <h2 id="editionTitle"></h2>
  <div id="flightChoice"><button id="simple"></button><button id="expert"></button></div>
  <p id="modeNote"></p>
@@ -1326,7 +1326,7 @@ body.wrecked #screen>:not(canvas,#crashBanner,#finish,#sound){display:none!impor
    <div id="startRow16"><button id="launch" type="button"><b>▶▶</b> LAUNCH MISSION <kbd>ENTER</kbd></button><button type="button" id="rangeStart" aria-keyshortcuts="J"></button></div>
    <div class="altModes"><button id="freeStart" type="button">ARCADE <kbd>A</kbd></button><button id="practice" type="button" title="Skip combat and practice landing" hidden>LANDING</button><button id="battleStart" type="button">BATTLE <kbd>B</kbd></button><button id="openNet" title="Friend match (O)">ONLINE <kbd>O</kbd></button></div>
   </div>
-  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V16.10</span><i></i></div>
+  <div class="wingType"><i></i><span id="record">PATROL &nbsp; / &nbsp; V16.11</span><i></i></div>
  </div>
  <button type="button" id="flightData" aria-label="Select aircraft"><canvas id="insignia" width="28" height="19"></canvas> LARK 1 &nbsp; / &nbsp; <b id="briefJet"></b></button>
 </section>
@@ -1438,7 +1438,7 @@ body.wrecked #screen>:not(canvas,#crashBanner,#finish,#sound){display:none!impor
 <div id="status" role="status"><div id="loadname">PATROL</div><label id="phase">CHARTING LAKES</label><div id="rail"><div id="bar"></div></div></div>
 </main>
 <dialog id="rangeMap" aria-labelledby="rangeTitle">
- <div class="r16head"><div><small>JADE REEF　 /　 16.10</small><h2 id="rangeTitle"></h2></div><button id="coastTab" type="button"></button><button id="traceTab" type="button" hidden></button><button id="rangeClose" type="button">×</button></div>
+ <div class="r16head"><div><small>JADE REEF　 /　 16.11</small><h2 id="rangeTitle"></h2></div><button id="coastTab" type="button"></button><button id="traceTab" type="button" hidden></button><button id="rangeClose" type="button">×</button></div>
  <section id="shotReport" hidden>
  <div id="traceGrid">
   <div id="traceCard">
@@ -1962,7 +1962,7 @@ function tr(value){
 }
 const toggleLanguage=$('language');
 document.documentElement.lang=isCN?'zh-CN':'en';
-document.title=isCN?'巡航 · Patrol 16.10 自由训练':'Patrol 16.10 • Free Training';
+document.title=isCN?'巡航 · Patrol 16.11 自由训练':'Patrol 16.11 • Free Training';
 toggleLanguage.textContent=isCN?'English':'简体中文';
 toggleLanguage.lang=isCN?'en':'zh-CN';
 toggleLanguage.onclick=()=>{
@@ -3403,18 +3403,44 @@ function setHull(value){
  if(value===100)impactSide=0
 }
 function clearImpact(){
- wreck=null;grazeUntil=damageUntil=-1;impactSide=0;terrainRisk=false;
+ wreck=null;wetTime=0;grazeUntil=damageUntil=-1;impactSide=0;terrainRisk=false;
  document.body.classList.remove('wrecked');
  $('crashBanner').hidden=$('groundAlert').hidden=$('airframeHP').hidden=true
 }
+const waterLimit=3;
+let wetTime=0;
+function waterStep(hit,dt){
+ if(!hit){if(wetTime>0)damageUntil=-1;wetTime=0;return false}
+ const prev=wetTime;
+ wetTime=min(waterLimit,wetTime+dt);
+ if(wetTime>=waterLimit-1e-7){startWreck(hit);return true}
+ // Discrete HP events, independent of the simulation frame rate. The last
+ // point is reserved for the continuous-contact timeout, even after a re-entry.
+ const ticks=t=>t>0?1+floor((t+1e-7)*4):0;
+ const loss=5*(ticks(wetTime)-ticks(prev));
+ if(loss){
+  setHull(max(1,hullPoints()-loss));
+  if(duel)duel.redFlash=time+.08;
+  if(!prev){noiseBurst(.24,.3,620);beep(230,.1)}
+  for(let j=0;j<9;j++)vapor(hit.point,.42,2.5,2,[(Math.random()-.5)*72,24+Math.random()*28,(Math.random()-.5)*72])
+ }
+ // Let the hull skim the surface with drag. Never force a climb or
+ // cancel a pilot's pull-up. A wet tip alone does not move the fuselage.
+ speed*=Math.exp(-dt*(hit.side?.055:.19));
+ if(P[1]<=1.64){
+  P[1]=1.64;
+  aero.gamma=max(aero.gamma,0);
+  pitch=max(pitch,-.09)
+ }
+ return false
+}
 function testAirframe(old,now,oldBasis,newBasis){
- // Check the current and previous poses, including rotation and wing sweep.
  const [span,tip]=outerTip(),nose=(airframe.nose||16)*.88,tail=airframe.tail;
  const probes=[[0,-1.65,0],[0,-.58,nose],[0,-.85,-tail]];
- for(const k of [-1,1]){
-  probes.push([k*span*.97,-.24,tip],[k*span*.55,-.47,tip*.45])
- }
- let worst=null;
+ for(const k of [-1,1])probes.push([k*span*.97,-.24,tip],[k*span*.55,-.47,tip*.45]);
+ // Keep three independent contacts. In particular a deep wing strike
+ // must never increase the penetration or force of a belly scrape.
+ let body=null,wing=null,water=null;
  for(const pt of probes){
   const a=at(old,oldBasis,...pt),b=at(now,newBasis,...pt),v=plus(b,a,-1);
   const n=max(1,Math.ceil(hypot(...v)/2.5));
@@ -3423,34 +3449,45 @@ function testAirframe(old,now,oldBasis,newBasis){
    const h=surface(x,z),depth=h-y;
    if(depth<0)continue;
    const point=[x,h,z],side=Math.sign(pt[0]);
-   if(h<=0)return {sea:true,point,side};
-   // Sample the slope in the flight direction. A glancing pass has a lower
-   // closing speed than a head-on strike at the same airspeed.
+   if(h<=0){
+    if(i>0&&(!water||depth>water.depth))water={sea:true,point,side,depth};
+    continue
+   }
    const dx=sin(aero.track)*3,dz=cos(aero.track)*3;
    const angle=atan2(surface(x+dx,z+dz)-surface(x-dx,z-dz),6);
    const closing=speed*max(0,sin(clamp(angle-aero.gamma,-PI/2,PI/2)));
    const force=closing+(side?0:4)+max(0,speed-190)*.074;
+   let worst=side?wing:body;
    if(!worst||force>worst.force)worst={sea:false,point,side,force,depth:max(worst?.depth||0,depth)};
-   else worst.depth=max(worst.depth,depth)
+   else worst.depth=max(worst.depth,depth);
+   if(side)wing=worst;else body=worst
   }
  }
- return worst
+ return {body,wing,water}
 }
-function airframeContact(old){
- const hit=testAirframe(old,P,axes,basis(yaw,pitch+acro.aoa,bank+spin));
+function airframeContact(old,dt){
+ const {body,wing,water}=testAirframe(old,P,axes,basis(yaw,pitch+acro.aoa,bank+spin));
+ if(body&&(body.force>=32||body.depth>5)){startWreck(body);return true}
+ if(waterStep(water,dt))return true;
+ const hit=body||wing;
  if(!hit)return false;
- const fatal=hit.sea||hit.force>=32||hit.depth>5;
- if(!fatal&&time<grazeUntil){
-  P[1]+=hit.depth+.22;return false
+ if(time<grazeUntil){
+  if(!hit.side)P[1]+=hit.depth+.22;
+  return false
  }
- const damage=fatal?100:round(35+hit.force*1.65);
+ const damage=hit.side?round(8+min(14,hit.force*.36)):round(35+hit.force*1.65);
  if(damage>=hullPoints()){startWreck(hit);return true}
  setHull(hullPoints()-damage);
- impactSide=hit.side||-1;grazeUntil=time+.38;damageUntil=time+2.35;
- // Deflect a shallow scrape away from the slope. No immunity to water or a second hard hit.
- P[1]+=hit.depth+.75;
- aero.gamma=max(aero.gamma,.105);pitch=max(pitch,.115);bank*=.58;
- speed*=.82;turnRate*=.58;cinema.shake=1.3;
+ impactSide=hit.side||-1;grazeUntil=time+(hit.side?.65:.38);damageUntil=time+2.35;
+ if(hit.side){
+  bank*=.78;speed*=.96;cinema.shake=.65
+ }else{
+  P[1]+=hit.depth+.75;
+  aero.gamma=max(aero.gamma,.105);pitch=max(pitch,.115);bank*=.58;
+  speed*=.82;turnRate*=.58;cinema.shake=1.3
+ }
+
+
  for(let j=0;j<17;j++)vapor(hit.point,.35+Math.random()*.35,1.9,3,
    [Math.random()*48-24,22+Math.random()*55,Math.random()*48-24]);
  noiseBurst(.38,.52,390);beep(196,.16);
@@ -3461,7 +3498,7 @@ function airframeContact(old){
 }
 function startWreck(hit){
  if(wreck)return;
- const reason=hit.sea?bi('坠入水面','WATER IMPACT'):bi('撞击地形','TERRAIN IMPACT');
+ const reason=hit.sea?bi('持续触水 · 坠机','SUBMERGED'):bi('撞击地形','TERRAIN IMPACT');
  const p=hit.point.slice();p[1]+=1;
  const course=gateRun()?.index,base=field(),airfield=!!base;
  const spot=cruising()?(sortie.site>=0?sortie.site:stops.reduce((i,s,j)=>stopDistance(s)<stopDistance(stops[i])?j:i,0)):-1;
@@ -3525,11 +3562,14 @@ function wreckCamera(){
 function terrainHUD(){
  const bar=$('groundAlert'),hp=$('airframeHP');
  const live=piloting()&&!link.active&&!cinema.kind&&!onDeck()&&(!field()||field().phase==='air');
- const damage=time<damageUntil;
+ const damage=time<damageUntil||wetTime>0;
  bar.hidden=!live||(!terrainRisk&&!damage);
  if(!bar.hidden){
   bar.dataset.hurt=String(damage);
-  if(!damage)bar.textContent=bi('地形警告  ·  拉起','TERRAIN  ·  PULL UP')
+  if(wetTime>0){
+   const left=(Math.ceil((waterLimit-wetTime)*10-1e-7)/10).toFixed(1);
+   bar.textContent=bi('触水 · 拉起  ','WATER · PULL UP  ')+left+' s  /  '+bi('耐久 ','HP ')+hullPoints()
+  }else if(!damage)bar.textContent=bi('地形警告  ·  拉起','TERRAIN  ·  PULL UP')
  }
  hp.hidden=!live||hullPoints()>=100||!!duel&&!gateRun()&&!field();
  if(!hp.hidden)hp.textContent=bi('机体 ','HULL ')+hullPoints()+'%'
@@ -3934,7 +3974,7 @@ function updateBrief(){
  let best=0;
  try{best=Number(localStorage.getItem(recordKey()))||0}catch{}
  const item=tour();
- $('record').textContent=tr('V16.10   /   '+(best?'BEST '+best:'PATROL'));
+ $('record').textContent=tr('V16.11   /   '+(best?'BEST '+best:'PATROL'));
  $('opName').textContent=tr('OP. 0'+(sector+1)+'  /  '+item.sector);
  $('opTime').textContent=missionClock(item.seconds)+(sector===2?' +7S':'');
  levelUI();
@@ -6554,7 +6594,7 @@ function returnHome(){
  if(!sea){
   for(let z=-420;z<=420;z+=9)for(let x=-60;x<=60;x+=16)base=max(base,height(x,z)+5)
  }
- returnTrip={elapsed:0,sea,base,P:P.slice(),yaw,pitch,bank,axes:basis(yaw,pitch,bank),speed,views,thrust,clearance,mode,blend,source};
+ wetTime=0;returnTrip={elapsed:0,sea,base,P:P.slice(),yaw,pitch,bank,axes:basis(yaw,pitch,bank),speed,views,thrust,clearance,mode,blend,source};
  acro.aoa=0;acro.move=null;spin=0;rollTime=-1;acro.stress=acro.shock=0;
  screenEl.dataset.service='on';$('acroTouch').hidden=true;
  speak11(bi('收到，返航补给。',''),true);serviceStep(0)
@@ -6668,7 +6708,7 @@ function preferenceUI(){
   $(id).setAttribute('aria-pressed',String(on))
  }
  $('modeNote').textContent=advanced?bi('进阶模式下失速下沉更明显。特技消耗能量，损伤会影响操控。失速时松开 X，轻压 S 并按住 Shift 加力。','Deeper stalls, energy-limited maneuvers and damage. To recover, release X, ease the nose down with S and hold Shift.'):bi('急转和爬升会掉速，速度越快惯性越明显。失速时松开 X，轻压 S 并按住 Shift 加力。留意拉起警告。','Turns and climbs cost speed. Momentum builds at high speed. To recover, release X, lower the nose with S and hold Shift. Watch for terrain warnings.');
- $('modeNote').textContent+=bi(' 手动飞行须自行避障。擦碰扣耐久，重撞或触水即坠机。',' Avoid terrain manually. Scrapes cause damage. Hard impacts and water contact destroy the aircraft.');
+ $('modeNote').textContent+=bi(' 擦翼扣耐久，机身重撞坠机。触水持续扣血，连续 3 秒坠机，离水重计。',' Wing scrapes cost HP. Hard body impacts are fatal. Water drains HP and gives you 3 seconds to pull clear.');
  $('moves11').style.opacity=advanced?'1':'.72';
  const tip=missileCam?bi('按住发射键跟拍导弹，松开回到飞机。','Hold fire for missile cam. Release to return.'):bi('发射或投放','Fire or drop');
  $('missionFire').title=$('fire').title=tip;
@@ -6722,7 +6762,7 @@ function simulate(dt){
  if(duel&&duel.complete&&time>=duel.reveal){resultScreen();return}
  dayStep(dt);
  time+=dt;updateCamera(dt);held=mouseLeft?held+dt:0;
- if(field()&&fieldStep(dt)){aero.p=null;return}
+ if(field()&&fieldStep(dt)){wetTime=0;aero.p=null;return}
 if(onDeck()){
   aero.p=null;if(duel.complete){resultScreen();return}
   deckStep(dt);return
@@ -6785,7 +6825,7 @@ if(onDeck()){
   if(rollTime>=1){spin=0;rollTime=-1}
  }
  const oldPos=P;let before=P[1];if(physical)moveAirframe(dt,need);else if(piloting())P=plus(P,basis(yaw,pitch,0)[2],speed*dt);
- if(exposed&&airframeContact(oldPos))return;
+ if(exposed&&airframeContact(oldPos,dt))return;
  let under=terrain(P);
  if(!exposed)P[1]=max(P[1],under+(under>0?15:8.5));
  clearance=P[1]-under;

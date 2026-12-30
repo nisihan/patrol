@@ -1,6 +1,6 @@
 {
   "name": "patrol-airlink",
-  "version": "16.10.0",
+  "version": "16.11.0",
   "private": true,
   "scripts": {
     "dev": "wrangler dev --local --port 8797 --ip 127.0.0.1",
